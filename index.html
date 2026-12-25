@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Audiolivros">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <header class="topo">
@@ -43,6 +43,7 @@
     <button type="button" class="chip" data-view="portugues" aria-pressed="true">Em português <span id="conta-pt" class="chip-num"></span></button>
     <button type="button" class="chip" data-view="todos" aria-pressed="false">Todos os idiomas <span id="conta-todos" class="chip-num"></span></button>
     <button type="button" class="chip chip-horror" data-view="horror" aria-pressed="false">Horror e terror cósmico <span id="conta-horror" class="chip-num"></span></button>
+    <button type="button" class="chip" data-view="autores" aria-pressed="false">Autores <span id="conta-autores" class="chip-num"></span></button>
     <button type="button" class="chip" data-view="continuar" aria-pressed="false">Continuar ouvindo</button>
     <button type="button" class="chip" data-view="favoritos" aria-pressed="false">Favoritos</button>
   </nav>
@@ -65,6 +66,37 @@
 </div>
 
 <main>
+  <section id="secao-autores" aria-labelledby="autores-titulo" hidden>
+    <div class="autores-topo">
+      <div>
+        <h2 id="autores-titulo">Autores</h2>
+        <p id="autores-resumo" class="status">Carregando a lista de autores…</p>
+      </div>
+      <label class="autores-ordenar">Ordenar
+        <select id="autores-ordem" aria-label="Ordenar autores">
+          <option value="livros" selected>Mais livros primeiro</option>
+          <option value="nome">Nome (A–Z)</option>
+        </select>
+      </label>
+    </div>
+    <nav class="chips chips-autores-filtro" aria-label="Filtro de autores">
+      <button type="button" class="chip" data-autores-filtro="todos" aria-pressed="true">Todos</button>
+      <button type="button" class="chip" data-autores-filtro="pt" aria-pressed="false">Em português</button>
+      <button type="button" class="chip chip-horror" data-autores-filtro="horror" aria-pressed="false">Horror e terror cósmico</button>
+      <button type="button" class="chip" data-autores-filtro="mais" aria-pressed="false">Mais livros (top 100)</button>
+    </nav>
+    <div id="autores-letras" class="autores-letras" role="group" aria-label="Filtrar pela letra inicial do nome"></div>
+    <div id="lista-autores" class="lista-autores"></div>
+    <div class="mais-linha">
+      <button type="button" id="autores-mais" class="btn-mais" hidden>Mostrar mais autores</button>
+    </div>
+  </section>
+
+  <section id="autor-pagina" aria-labelledby="autor-nome" hidden>
+    <button type="button" id="autor-voltar" class="btn-voltar">← Voltar</button>
+    <div id="autor-cabecalho" class="autor-cabecalho"></div>
+  </section>
+
   <p id="carregando-completo" class="carregando-completo" role="status" aria-live="polite" hidden></p>
   <p id="status" class="status" role="status" aria-live="polite">Carregando…</p>
   <section id="grade" class="grade" aria-label="Resultados"></section>
@@ -96,9 +128,13 @@
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
     <span>Todos</span>
   </button>
-  <button type="button" class="nav-btn" data-view="continuar" aria-pressed="false">
+  <button type="button" class="nav-btn" data-view="autores" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>Autores</span>
+  </button>
+  <button type="button" class="nav-btn" data-view="continuar" aria-pressed="false" aria-label="Continuar ouvindo">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 1 1-1 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 4v6h6M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Continuar</span>
+    <span aria-hidden="true">Retomar</span>
   </button>
   <button type="button" class="nav-btn" data-view="favoritos" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -185,6 +221,6 @@
   } catch (e) {}
 })();
 </script>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>

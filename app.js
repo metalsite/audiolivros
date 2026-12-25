@@ -10,12 +10,12 @@ const $ = (s) => document.querySelector(s);
 const PAGE = 60;
 const LS_FAV = "audiolivros:favoritos";
 const LS_PROG = "audiolivros:progresso";
-const VIEWS = ["portugues", "todos", "horror", "continuar", "favoritos"];
+const VIEWS = ["portugues", "todos", "horror", "autores", "autor", "continuar", "favoritos"];
 
 let catalogo = [];          // livros já carregados (essencial, depois tudo)
 let idsCarregados = new Set();
 let meta = null;
-let view = "portugues";     // portugues | todos | horror | continuar | favoritos
+let view = "portugues";     // portugues | todos | horror | autores | autor | continuar | favoritos
 let horrorIds = new Set();  // ids da prateleira Horror e terror cósmico
 let horrorMeta = null;
 let horrorEstado = "carregando"; // carregando | ok | erro
@@ -30,6 +30,20 @@ let ultimoSalvo = 0;
 let toqueSeq = 0;
 let ultimoFoco = null;
 let promptInstalar = null;
+/* Seção Autores (data/autores.json, carregamento preguiçoso) e página do autor */
+let autoresDados = null;        // {lista:[...normalizados], meta:{...}} ou null
+let autoresEstado = "nao-carregado"; // nao-carregado | carregando | ok | erro
+let autoresPromise = null;
+let autoresFiltro = "todos";    // todos | pt | horror | mais (top 100)
+let autoresLetra = "";          // "" = todas; "A".."Z"; "#" = fora de A–Z
+let autoresOrdem = "livros";    // livros | nome
+let autoresResultados = [];
+let autoresExibidos = 0;
+let autoresScroll = 0;
+let autorAtual = null;          // {nome, origem: autores|horror|hash}
+let hashEmpurrado = false;      // true se fomos nós que pusemos #autor= no histórico
+/* A caixa de busca é uma só, com um texto guardado por contexto. */
+let buscaGeral = "", buscaAutores = "", buscaAutor = "";
 
 const audio = $("#audio");
 const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -74,6 +88,7 @@ function mesclarLivros(livros) {
   for (const l of livros || []) {
     if (!l || l.i == null || idsCarregados.has(l.i)) continue;
     l._busca = norm(l.t + " " + l.a);
+    l._autores = String(l.a || "").split(";").map((x) => x.trim()).filter(Boolean);
     idsCarregados.add(l.i);
     catalogo.push(l);
     novos++;
@@ -108,6 +123,9 @@ function atualizarContagens() {
   $("#conta-pt").textContent = `(${fmtNum(pt)})`;
   $("#conta-todos").textContent = `(${fmtNum(total)})`;
   $("#conta-horror").textContent = horrorTotal ? `(${fmtNum(horrorTotal)})` : "";
+  const contaAutores = $("#conta-autores");
+  if (contaAutores) contaAutores.textContent =
+    autoresDados ? `(${fmtNum(autoresDados.meta.individuais)})` : "";
   if (meta) {
     const dataColeta = (meta.coletado_em || "").slice(0, 10).split("-").reverse().join("/");
     $("#rodape-meta").textContent =
@@ -211,10 +229,7 @@ function montarAutoresHorror() {
     btn.type = "button";
     btn.className = "chip-autor";
     btn.textContent = contagens[autor] ? `${autor} (${fmtNum(contagens[autor])})` : autor;
-    btn.addEventListener("click", () => {
-      $("#busca").value = autor;
-      aplicarFiltros();
-    });
+    btn.addEventListener("click", () => abrirAutor(autor, "horror"));
     nav.appendChild(btn);
   }
   nav.hidden = view !== "horror" || !destaque.length;
@@ -222,6 +237,7 @@ function montarAutoresHorror() {
 
 /* ---------- busca / filtros / ordenação ---------- */
 function aplicarFiltros(opcoes = {}) {
+  if (view === "autores") { renderizarAutores(opcoes); return; }
   const exibidosAntes = exibidos;
   const q = norm($("#busca").value.trim());
   const termos = q ? q.split(/\s+/) : [];
@@ -277,6 +293,8 @@ function aplicarFiltros(opcoes = {}) {
       .map(([id]) => Number(id));
     const porId = new Map(catalogo.map((l) => [l.i, l]));
     lista = ids.map((id) => porId.get(id)).filter(Boolean);
+  } else if (view === "autor" && autorAtual) {
+    lista = catalogo.filter((l) => (l._autores || []).includes(autorAtual.nome));
   } else if (view === "portugues") lista = catalogo.filter((l) => l.l === "Portuguese");
   else if (view === "horror") lista = catalogo.filter((l) => horrorIds.has(l.i));
   else lista = catalogo.slice();
@@ -303,7 +321,9 @@ function aplicarFiltros(opcoes = {}) {
   const rotulos = { portugues: "em português", todos: "em todos os idiomas",
                     horror: "de horror e terror cósmico",
                     favoritos: "nos favoritos", continuar: "para continuar ouvindo" };
-  const rotulo = rotulos[view] || "no catálogo"; // nunca "undefined"
+  const rotulo = view === "autor" && autorAtual
+    ? `de ${nomeExibicaoAutor(autorAtual.nome)}`
+    : (rotulos[view] || "no catálogo"); // nunca "undefined"
   const notaParcial = estadoCompleto === "carregando"
     ? " Catálogo completo ainda carregando: a busca cobre os títulos já carregados."
     : estadoCompleto === "parcial"
@@ -314,7 +334,12 @@ function aplicarFiltros(opcoes = {}) {
       (q ? ` para “${$("#busca").value.trim()}”` : "") + "."
     : (view === "favoritos" ? "Nenhum favorito ainda. Toque no coração de um livro para guardá-lo aqui."
       : view === "continuar" ? "Nada por aqui ainda. Comece um audiolivro e ele aparece nesta lista."
-      : "Nenhum audiolivro encontrado com esses critérios.")) + notaParcial;
+      : view === "autor" && estadoCompleto === "carregando"
+        ? "Carregando o catálogo completo para mostrar todos os livros deste autor…"
+        : view === "autor"
+          ? "Nenhum audiolivro deste autor com esses critérios."
+          : "Nenhum audiolivro encontrado com esses critérios.")) + notaParcial;
+  if (view === "autor") renderizarCabecalhoAutor();
 }
 function renderizarMais() {
   const grade = $("#grade");
@@ -698,15 +723,444 @@ window.addEventListener("beforeunload", () => registrarProgresso(true));
 window.addEventListener("pagehide", () => registrarProgresso(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) registrarProgresso(true); });
 
+/* ---------- seção Autores + página do autor ----------
+   data/autores.json é gerado por tools/collect_autores.py e só é buscado
+   ao abrir a seção Autores (ou uma página de autor): não pesa a abertura.
+   A leitura é defensiva (nomes de campo podem variar levemente).
+   Regra de autoria: um livro pertence ao autor se o nome aparece EXATO
+   entre os nomes separados por ";" no campo `a` (coautorias contam para
+   cada autor; substring nunca conta). Coletivos do catálogo (Various,
+   Anonymous, Unknown) aparecem com rótulo honesto em português e selo
+   "coletivo", fora da contagem de autores individuais. */
+const COLETIVOS = {
+  "Various": "Coletâneas",
+  "Anonymous": "Anônimos",
+  "Unknown": "Autor desconhecido",
+};
+const ehColetivoNome = (nome) => Object.prototype.hasOwnProperty.call(COLETIVOS, nome);
+const nomeExibicaoAutor = (nome) => COLETIVOS[nome] || nome;
+const TOP_MAIS_LIVROS = 100; // filtro "Mais livros": os 100 autores com mais livros
+
+function numeroDe(...valores) {
+  for (const v of valores) {
+    const n = Number(v);
+    if (v != null && v !== "" && isFinite(n)) return n;
+  }
+  return 0;
+}
+function idiomasNormalizados(bruto) {
+  // Aceita {English: 16, ...}, [["English",16],...] ou [{idioma|l|nome, n|total}]
+  const saida = [];
+  if (!bruto) return saida;
+  if (Array.isArray(bruto)) {
+    for (const item of bruto) {
+      if (Array.isArray(item) && item.length >= 2) saida.push([String(item[0]), numeroDe(item[1])]);
+      else if (item && typeof item === "object") {
+        const nome = item.idioma || item.l || item.nome || item.name || item.language;
+        if (nome) saida.push([String(nome), numeroDe(item.n, item.total, item.quantidade, item.count, item.livros)]);
+      } else if (typeof item === "string") saida.push([item, 0]);
+    }
+  } else if (typeof bruto === "object") {
+    for (const [nome, n] of Object.entries(bruto)) saida.push([nome, numeroDe(n)]);
+  }
+  return saida.filter(([nome]) => nome).sort((a, b) => b[1] - a[1]);
+}
+function normalizarAutores(dados) {
+  const listaBruta = Array.isArray(dados) ? dados
+    : (dados && (dados.autores || dados.authors || dados.lista || dados.items)) || [];
+  const metaBruta = (dados && (dados.meta || dados.metadados || dados.resumo)) || dados || {};
+  const lista = [];
+  for (const item of listaBruta) {
+    if (!item || typeof item !== "object") continue;
+    const nome = String(item.nome || item.name || item.autor || item.a || item.n || "").trim();
+    if (!nome) continue;
+    const idiomas = idiomasNormalizados(item.idiomas || item.languages || item.idioma || item.l);
+    const ptDoMapa = (idiomas.find(([l]) => l === "Portuguese") || [])[1] || 0;
+    // tp (contrato real): coletivo | dupla | instituicao | versao = não-pessoa.
+    const tipo = String(item.tp || item.tipo || "").trim() ||
+      ((item.coletivo === true || item.collective === true || item.eh_coletivo === true ||
+        ehColetivoNome(nome)) ? "coletivo" : "");
+    const coletivo = tipo === "coletivo";
+    lista.push({
+      nome,
+      exibicao: nomeExibicaoAutor(nome),
+      livros: numeroDe(item.livros, item.total, item.q, item.quantidade, item.count, item.livros_total),
+      idiomas,
+      pt: numeroDe(item.portugues, item.pt, item.p, item.livros_pt, item.em_portugues, ptDoMapa),
+      horror: numeroDe(item.horror, item.h, item.livros_horror, item.horror_total),
+      capa: item.capa || item.cover || item.c || "",
+      coletivo,
+      tipo, // "" = pessoa; senão coletivo|dupla|instituicao|versao
+      inicial: inicialDoNome(nome),
+      busca: norm(nome + " " + nomeExibicaoAutor(nome)),
+    });
+  }
+  const individuais = lista.filter((a) => !a.tipo); // pessoas; não-pessoas fora
+  const meta = {
+    // Contagens calculadas da própria lista: nunca divergem do que é exibido.
+    individuais: individuais.length,
+    naoPessoas: lista.length - individuais.length,
+    pt: numeroDe(metaBruta.autores_pt, metaBruta.pt) ||
+      individuais.filter((a) => a.pt > 0).length,
+    horror: numeroDe(metaBruta.autores_horror, metaBruta.horror) ||
+      individuais.filter((a) => a.horror > 0).length,
+  };
+  // "Mais livros": top 100 por nº de livros (coletivos fora do ranking).
+  const top = new Set([...individuais]
+    .sort((a, b) => b.livros - a.livros || a.nome.localeCompare(b.nome, "pt-BR"))
+    .slice(0, TOP_MAIS_LIVROS).map((a) => a.nome));
+  for (const a of lista) a.maisLivros = top.has(a.nome);
+  return { lista, meta, porNome: new Map(lista.map((a) => [a.nome, a])) };
+}
+function inicialDoNome(nome) {
+  const letra = norm(nome).trim().charAt(0).toUpperCase();
+  return /^[A-Z]$/.test(letra) ? letra : "#";
+}
+function garantirAutores() {
+  if (autoresEstado === "ok") return Promise.resolve(true);
+  if (autoresPromise) return autoresPromise;
+  autoresEstado = "carregando";
+  autoresPromise = buscarJSON("data/autores.json")
+    .then((dados) => {
+      autoresDados = normalizarAutores(dados);
+      autoresEstado = autoresDados.lista.length ? "ok" : "erro";
+      autoresPromise = null;
+      atualizarContagens();
+      if (view === "autores") renderizarAutores({ manterExibidos: true });
+      if (view === "autor") renderizarCabecalhoAutor();
+      return autoresEstado === "ok";
+    })
+    .catch(() => {
+      autoresEstado = "erro";
+      autoresPromise = null;
+      if (view === "autores") renderizarAutores();
+      if (view === "autor") renderizarCabecalhoAutor();
+      return false;
+    });
+  return autoresPromise;
+}
+function montarLetrasAutores() {
+  const caixa = $("#autores-letras");
+  if (!caixa || caixa.children.length) return;
+  const opcoes = [["", "Todas"], ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((l) => [l, l]), ["#", "#"]];
+  for (const [valor, rotulo] of opcoes) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "letra-btn";
+    btn.dataset.letra = valor;
+    btn.textContent = rotulo;
+    btn.setAttribute("aria-pressed", String(valor === autoresLetra));
+    btn.setAttribute("aria-label", valor === "" ? "Todas as letras"
+      : valor === "#" ? "Nomes que não começam com letra" : `Autores com a letra ${valor}`);
+    btn.addEventListener("click", () => {
+      autoresLetra = valor;
+      caixa.querySelectorAll(".letra-btn").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.letra === autoresLetra)));
+      renderizarAutores();
+    });
+    caixa.appendChild(btn);
+  }
+}
+function selosAutor(autor) {
+  const selos = [];
+  if (autor.pt > 0) selos.push(`<span class="selo selo-pt">Em português (${fmtNum(autor.pt)})</span>`);
+  if (autor.horror > 0) selos.push(`<span class="selo selo-horror">Horror (${fmtNum(autor.horror)})</span>`);
+  const rotulosTipo = { coletivo: "coletivo", dupla: "dupla",
+    instituicao: "instituição", versao: "versão" };
+  if (autor.tipo) selos.push(`<span class="selo selo-coletivo">${rotulosTipo[autor.tipo] || autor.tipo}</span>`);
+  return selos.join(" ");
+}
+function idiomasTexto(autor, maximo = 3) {
+  return autor.idiomas.slice(0, maximo)
+    .map(([l, n]) => n > 0 ? `${idiomaPT(l)} (${fmtNum(n)})` : idiomaPT(l)).join(" · ");
+}
+function avatarAutor(autor, classe) {
+  if (autor && autor.capa) {
+    return `<img class="${classe}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${String(autor.capa).replace(/"/g, "&quot;")}">`;
+  }
+  const letra = (autor ? autor.exibicao : "?").trim().charAt(0).toUpperCase() || "?";
+  return `<span class="${classe} autor-inicial" aria-hidden="true">${letra}</span>`;
+}
+function renderizarAutores(opcoes = {}) {
+  montarLetrasAutores();
+  const listaEl = $("#lista-autores");
+  const resumo = $("#autores-resumo");
+  const titulo = $("#autores-titulo");
+  const btnMais = $("#autores-mais");
+  document.querySelectorAll("[data-autores-filtro]").forEach((btn) =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.autoresFiltro === autoresFiltro)));
+
+  if (autoresEstado !== "ok" || !autoresDados) {
+    titulo.textContent = "Autores";
+    listaEl.innerHTML = "";
+    btnMais.hidden = true;
+    if (autoresEstado === "erro") {
+      resumo.textContent = "Não foi possível carregar a lista de autores agora.";
+      $("#status").textContent = "Lista de autores indisponível no momento.";
+      const aviso = document.createElement("div");
+      aviso.className = "aviso vazio";
+      aviso.innerHTML = "<p>Confira a conexão e tente de novo.</p>";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-mais";
+      btn.textContent = "Tentar de novo";
+      btn.addEventListener("click", () => { garantirAutores(); renderizarAutores(); });
+      aviso.appendChild(btn);
+      listaEl.appendChild(aviso);
+    } else {
+      resumo.textContent = "Carregando a lista de autores…";
+      $("#status").textContent = "Carregando a lista de autores…";
+    }
+    return;
+  }
+
+  const { meta } = autoresDados;
+  titulo.textContent = `Autores (${fmtNum(meta.individuais)})`;
+  resumo.textContent =
+    `${fmtNum(meta.individuais)} autores individuais · ${fmtNum(meta.pt)} com livros em português · ` +
+    `${fmtNum(meta.horror)} de horror e terror cósmico` +
+    (meta.naoPessoas ? ` · ${fmtNum(meta.naoPessoas)} nomes não-pessoa (coletâneas, instituições e versões)` : "") + ".";
+
+  const termos = norm($("#busca").value.trim()).split(/\s+/).filter(Boolean);
+  let lista = autoresDados.lista;
+  // Filtros rápidos são só de pessoas (contagens batem com o resumo da seção);
+  // não-pessoas aparecem em "Todos", na busca e na letra, com selo próprio.
+  if (autoresFiltro !== "todos") lista = lista.filter((a) => !a.tipo);
+  if (autoresFiltro === "pt") lista = lista.filter((a) => a.pt > 0);
+  else if (autoresFiltro === "horror") lista = lista.filter((a) => a.horror > 0);
+  else if (autoresFiltro === "mais") lista = lista.filter((a) => a.maisLivros);
+  if (autoresLetra) lista = lista.filter((a) => a.inicial === autoresLetra);
+  if (termos.length) lista = lista.filter((a) => termos.every((t) => a.busca.includes(t)));
+  lista = [...lista].sort(autoresOrdem === "nome" && autoresFiltro !== "mais"
+    ? (a, b) => a.nome.localeCompare(b.nome, "pt-BR")
+    // Pessoas primeiro; não-pessoas (Coletâneas etc.) não lideram a lista.
+    : (a, b) => (!!a.tipo - !!b.tipo) || b.livros - a.livros ||
+        a.nome.localeCompare(b.nome, "pt-BR"));
+  autoresResultados = lista;
+
+  const exibidosAntes = opcoes.manterExibidos ? autoresExibidos : 0;
+  autoresExibidos = 0;
+  listaEl.innerHTML = "";
+  if (!lista.length) {
+    listaEl.innerHTML = `<div class="aviso vazio"><p>Nenhum autor encontrado com esses critérios.</p></div>`;
+  }
+  renderizarMaisAutores();
+  while (autoresExibidos < exibidosAntes && autoresExibidos < autoresResultados.length) {
+    renderizarMaisAutores();
+  }
+  const rotulosFiltro = { todos: "autores", pt: "autores com livros em português",
+    horror: "autores de horror e terror cósmico", mais: `autores com mais livros (top ${TOP_MAIS_LIVROS})` };
+  $("#status").textContent =
+    `${fmtNum(lista.length)} ${lista.length === 1 ? "autor" : "autores"}` +
+    (autoresFiltro !== "todos" ? ` — ${rotulosFiltro[autoresFiltro]}` : "") +
+    (autoresLetra ? ` · letra ${autoresLetra}` : "") +
+    (termos.length ? ` para “${$("#busca").value.trim()}”` : "") + ".";
+  btnMais.hidden = autoresExibidos >= autoresResultados.length;
+  if (!btnMais.hidden) {
+    btnMais.textContent = `Mostrar mais autores (${fmtNum(autoresResultados.length - autoresExibidos)} restantes)`;
+  }
+}
+function renderizarMaisAutores() {
+  const listaEl = $("#lista-autores");
+  const fatia = autoresResultados.slice(autoresExibidos, autoresExibidos + PAGE);
+  const frag = document.createDocumentFragment();
+  for (const autor of fatia) frag.appendChild(criarCardAutor(autor));
+  listaEl.appendChild(frag);
+  autoresExibidos += fatia.length;
+  const btn = $("#autores-mais");
+  btn.hidden = autoresExibidos >= autoresResultados.length;
+  if (!btn.hidden) {
+    btn.textContent = `Mostrar mais autores (${fmtNum(autoresResultados.length - autoresExibidos)} restantes)`;
+  }
+}
+function criarCardAutor(autor) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "autor-card";
+  btn.dataset.autor = autor.nome;
+  btn.setAttribute("aria-label",
+    `Ver os ${fmtNum(autor.livros)} audiolivros de ${autor.exibicao}`);
+  btn.innerHTML = `
+    ${avatarAutor(autor, "autor-avatar")}
+    <span class="autor-card-textos">
+      <span class="autor-card-nome"></span>
+      <span class="autor-card-meta"></span>
+      <span class="autor-card-selos">${selosAutor(autor)}</span>
+    </span>
+    <span class="autor-card-seta" aria-hidden="true">›</span>`;
+  btn.querySelector(".autor-card-nome").textContent = autor.exibicao;
+  btn.querySelector(".autor-card-meta").textContent =
+    [`${fmtNum(autor.livros)} ${autor.livros === 1 ? "livro" : "livros"}`,
+     idiomasTexto(autor),
+     autor.exibicao !== autor.nome ? `no catálogo: “${autor.nome}”` : ""].filter(Boolean).join(" · ");
+  const img = btn.querySelector("img.autor-avatar");
+  if (img) img.onerror = () => { img.outerHTML = avatarAutor({ ...autor, capa: "" }, "autor-avatar"); };
+  btn.addEventListener("click", () => abrirAutor(autor.nome, "autores"));
+  return btn;
+}
+
+/* ----- página do autor ----- */
+function dadosDoAutor(nome) {
+  return (autoresDados && autoresDados.porNome.get(nome)) || null;
+}
+function renderizarCabecalhoAutor() {
+  if (!autorAtual) return;
+  const caixa = $("#autor-cabecalho");
+  const nome = autorAtual.nome;
+  const dados = dadosDoAutor(nome);
+  const livrosCarregados = catalogo.filter((l) => (l._autores || []).includes(nome));
+  const total = dados ? dados.livros : livrosCarregados.length;
+  const idiomas = dados ? idiomasTexto(dados, 4) : "";
+  const coletivo = dados ? dados.coletivo : ehColetivoNome(nome);
+  const tipo = dados ? dados.tipo : (coletivo ? "coletivo" : "");
+  const autorParaAvatar = dados || { nome, exibicao: nomeExibicaoAutor(nome), capa: (livrosCarregados.find((l) => l.c) || {}).c || "" };
+  caixa.innerHTML = `
+    ${avatarAutor(autorParaAvatar, "autor-avatar-grande")}
+    <div class="autor-cabecalho-textos">
+      <h2 id="autor-nome" tabindex="-1"></h2>
+      <p class="autor-cabecalho-meta"></p>
+      <p class="autor-card-selos">${dados ? selosAutor(dados) : (coletivo ? '<span class="selo selo-coletivo">coletivo</span>' : "")}</p>
+      ${coletivo ? `<p class="meta-linha">Nome coletivo do catálogo (“${nome}”): reúne obras de vários autores, anônimas ou sem autor identificado — não é uma pessoa.</p>`
+        : tipo ? `<p class="meta-linha">Nome não-pessoa do catálogo (${{ dupla: "dupla de autores", instituicao: "instituição", versao: "versão/tradução" }[tipo] || tipo}): as obras abaixo estão catalogadas sob esse nome.</p>` : ""}
+      ${!dados && autoresEstado === "carregando" ? `<p class="meta-linha">Carregando os dados do autor…</p>` : ""}
+      ${estadoCompleto === "carregando" ? `<p class="meta-linha">Catálogo completo ainda carregando: a grade completa assim que ele chegar.</p>` : ""}
+    </div>`;
+  caixa.querySelector("#autor-nome").textContent = nomeExibicaoAutor(nome);
+  caixa.querySelector(".autor-cabecalho-meta").textContent =
+    [`${fmtNum(total)} ${total === 1 ? "audiolivro" : "audiolivros"} no catálogo (incl. coautorias)`,
+     idiomas].filter(Boolean).join(" · ");
+  const img = caixa.querySelector("img.autor-avatar-grande");
+  if (img) img.onerror = () => { img.outerHTML = avatarAutor({ ...autorParaAvatar, capa: "" }, "autor-avatar-grande"); };
+}
+function contextoAtual() {
+  return view === "autores" ? "autores" : view === "autor" ? "autor" : "geral";
+}
+function guardarBuscaAtual() {
+  const valor = $("#busca").value;
+  const ctx = contextoAtual();
+  if (ctx === "autores") buscaAutores = valor;
+  else if (ctx === "autor") buscaAutor = valor;
+  else buscaGeral = valor;
+}
+function restaurarBusca(ctx) {
+  const input = $("#busca");
+  if (ctx === "autores") {
+    input.value = buscaAutores;
+    input.placeholder = "Buscar autor pelo nome…";
+  } else if (ctx === "autor" && autorAtual) {
+    input.value = buscaAutor;
+    input.placeholder = `Buscar nos livros de ${nomeExibicaoAutor(autorAtual.nome)}…`;
+  } else {
+    input.value = buscaGeral;
+    input.placeholder = "Buscar título ou autor em todo o catálogo…";
+  }
+}
+function atualizarPressed() {
+  const ativo = view === "autor"
+    ? (autorAtual && autorAtual.origem === "horror" ? "horror" : "autores")
+    : view;
+  document.querySelectorAll(".chip[data-view], .nav-btn[data-view]").forEach((btn) =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.view === ativo)));
+}
+function atualizarSecoes() {
+  $("#secao-autores").hidden = view !== "autores";
+  $("#autor-pagina").hidden = view !== "autor";
+  $("#grade").hidden = view === "autores";
+  document.querySelector(".controles").hidden = view === "autores";
+  if (view === "autores") $("#mostrar-mais").hidden = true;
+  const atalhos = $("#horror-autores");
+  atalhos.hidden = view !== "horror" || !atalhos.children.length;
+}
+/* Grafias curadas (ex.: atalhos do Horror) -> nome exato no catálogo. */
+const ALIAS_AUTOR = { "Sheridan Le Fanu": "Joseph Sheridan Le Fanu" };
+function abrirAutor(nome, origem = "autores", opcoes = {}) {
+  nome = ALIAS_AUTOR[nome] || nome;
+  guardarBuscaAtual();
+  if (view === "autores") autoresScroll = window.scrollY || 0;
+  autorAtual = { nome, origem };
+  view = "autor";
+  buscaAutor = "";
+  restaurarBusca("autor");
+  atualizarPressed();
+  atualizarSecoes();
+  renderizarCabecalhoAutor();
+  aplicarFiltros();
+  garantirAutores(); // enriquece o cabeçalho; a grade não depende dele
+  if (opcoes.push !== false) {
+    const hash = "#autor=" + encodeURIComponent(nome);
+    if (window.location.hash !== hash) {
+      try { history.pushState(null, "", hash); hashEmpurrado = true; } catch {}
+    }
+  }
+  window.scrollTo({ top: 0, behavior: "auto" });
+  const titulo = $("#autor-nome");
+  if (titulo && opcoes.focar !== false) titulo.focus({ preventScroll: true });
+}
+function fecharAutor() {
+  const origem = autorAtual ? autorAtual.origem : "autores";
+  const nome = autorAtual ? autorAtual.nome : "";
+  guardarBuscaAtual();
+  autorAtual = null;
+  hashEmpurrado = false;
+  if (origem === "horror") {
+    selecionarView("horror", { rolarTopo: true });
+    return;
+  }
+  selecionarView("autores", { manterExibidos: true });
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: autoresScroll, behavior: "auto" });
+    const card = document.querySelector(`.autor-card[data-autor="${CSS.escape(nome)}"]`);
+    if (card) card.focus({ preventScroll: true });
+  });
+}
+function voltarAutor() {
+  if (hashEmpurrado && /^#autor=/.test(window.location.hash)) {
+    history.back(); // o hashchange fecha e restaura a lista/origem
+    return;
+  }
+  try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch {}
+  fecharAutor();
+}
+window.addEventListener("hashchange", () => {
+  const m = /^#autor=(.+)$/.exec(window.location.hash);
+  if (m) {
+    let nome = m[1];
+    try { nome = decodeURIComponent(m[1]); } catch {}
+    if (!autorAtual || autorAtual.nome !== nome) {
+      abrirAutor(nome, autorAtual ? autorAtual.origem : "hash", { push: false });
+    }
+  } else if (view === "autor") {
+    fecharAutor();
+  }
+});
+function autorDoHashInicial() {
+  const m = /^#autor=(.+)$/.exec(window.location.hash);
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch { return m[1]; }
+}
+
 /* ---------- navegação: chips (desktop) e barra inferior (celular) ---------- */
 function selecionarView(novaView, opcoes = {}) {
+  guardarBuscaAtual();
+  if (view === "autor" && novaView !== "autor") {
+    // Sair da página do autor pela navegação limpa o #autor= da URL.
+    autorAtual = null;
+    hashEmpurrado = false;
+    if (/^#autor=/.test(window.location.hash)) {
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch {}
+    }
+  }
   view = VIEWS.includes(novaView) ? novaView : "portugues";
-  document.querySelectorAll(".chip[data-view], .nav-btn[data-view]").forEach((btn) =>
-    btn.setAttribute("aria-pressed", String(btn.dataset.view === view)));
+  atualizarPressed();
   if (view === "portugues") $("#idioma").value = "";
-  const autores = $("#horror-autores");
-  autores.hidden = view !== "horror" || !autores.children.length;
-  aplicarFiltros();
+  atualizarSecoes();
+  restaurarBusca(contextoAtual());
+  if (view === "autores") {
+    garantirAutores(); // preguiçoso: só busca autores.json ao abrir a seção
+    renderizarAutores(opcoes);
+  } else {
+    aplicarFiltros(opcoes);
+  }
   if (opcoes.rolarTopo) {
     const suave = !(window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -733,6 +1187,18 @@ $("#idioma").addEventListener("change", () => {
 });
 $("#ordenar").addEventListener("change", aplicarFiltros);
 $("#mostrar-mais").addEventListener("click", renderizarMais);
+document.querySelectorAll("[data-autores-filtro]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    autoresFiltro = btn.dataset.autoresFiltro;
+    renderizarAutores();
+  });
+});
+$("#autores-ordem").addEventListener("change", (ev) => {
+  autoresOrdem = ev.target.value;
+  renderizarAutores();
+});
+$("#autores-mais").addEventListener("click", renderizarMaisAutores);
+$("#autor-voltar").addEventListener("click", voltarAutor);
 $("#detalhe-fechar").addEventListener("click", fecharDetalhe);
 $("#detalhe-fundo").addEventListener("click", (ev) => {
   if (ev.target === ev.currentTarget) fecharDetalhe();
@@ -802,4 +1268,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 registrarMediaSession();
+const autorInicial = autorDoHashInicial();
+if (autorInicial) abrirAutor(autorInicial, "hash", { push: false });
 carregarCatalogo();
