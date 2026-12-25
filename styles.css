@@ -102,6 +102,10 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .rodape h2{color:var(--texto);font-size:1.05rem}
 .instalar-dica{font-size:.88rem}
 .instalar-dica[hidden]{display:none}
+.apk-linha{margin:18px 0 8px}
+.btn-apk{display:inline-flex;align-items:center;min-height:52px;padding:12px 24px;border-radius:999px;
+  background:var(--accent);color:var(--accent-texto);font-weight:800;font-size:1rem;text-decoration:none}
+.apk-dica{font-size:.88rem;margin:0}
 
 /* ---------- navegação inferior (só celular, ver media query) ---------- */
 .nav-inferior{display:none}
