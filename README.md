@@ -19,6 +19,17 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
 ## Funcionalidades
 
 - Abertura em "Em português" (112) com acesso a todos os idiomas (22.599).
+- Prateleira **"Horror e terror cósmico" (863 títulos)**: gêneros oficiais do
+  LibriVox *Horror & Supernatural Fiction* (530) + *Gothic Fiction* (87), unidos
+  à obra de 45 autores internacionais de horror/terror cósmico/weird no catálogo
+  (Lovecraft 16, Poe 51, Blackwood 30, Robert E. Howard 25, Stoker 15,
+  Mary Shelley 17, Le Fanu 12, Machen 12, Chambers 11, M. R. James 11,
+  Hodgson 7, Clark Ashton Smith 5, entre outros) e a obras específicas de
+  horror de autores mais amplos (ex.: *Jekyll and Mr. Hyde*, *Dorian Gray*,
+  *Turn of the Screw*). Atalhos de autores em destaque dentro da prateleira.
+  Quase tudo em inglês (756); em português são 2 (*Noite na Taverna*, de
+  Álvares de Azevedo, e *O Defunto*, de Eça de Queirós). Dados em
+  `data/horror.json`, gerados por `tools/collect_horror.py`.
 - Busca instantânea por título/autor em todo o catálogo (sem acento também funciona),
   filtro por idioma com contagens, ordenação (título, autor, recentes, duração)
   e "Mostrar mais" (60 por vez).
@@ -42,6 +53,7 @@ Este app não afirma que tudo é livre de direitos no Brasil.
 
 ```bash
 python3 tools/collect_catalog.py
+python3 tools/collect_horror.py
 ```
 
 Coleta todas as páginas da API (`limit=500`, pausa de ~3s entre páginas, com retry),

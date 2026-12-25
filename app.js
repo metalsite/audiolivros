@@ -9,7 +9,9 @@ const LS_PROG = "audiolivros:progresso";
 
 let catalogo = [];          // todos os livros do índice
 let meta = null;
-let view = "portugues";     // portugues | todos | continuar | favoritos
+let view = "portugues";     // portugues | todos | horror | continuar | favoritos
+let horrorIds = new Set();  // ids da prateleira Horror e terror cósmico
+let horrorMeta = null;
 let resultados = [];
 let exibidos = 0;
 let detalheAtual = null;    // livro (índice) aberto no modal
@@ -64,12 +66,18 @@ async function carregarCatalogo() {
     }));
     catalogo = partes.flat();
     for (const l of catalogo) l._busca = norm(l.t + " " + l.a);
+    try {
+      horrorMeta = await (await fetch("data/horror.json")).json();
+      horrorIds = new Set(horrorMeta.ids || []);
+    } catch { horrorIds = new Set(); }
     montarIdiomas();
+    montarAutoresHorror();
     const pt = catalogo.filter((l) => l.l === "Portuguese").length;
     $("#resumo-catalogo").textContent =
       `${fmtNum(catalogo.length)} audiolivros gratuitos · ${fmtNum(pt)} em português`;
     $("#conta-pt").textContent = `(${fmtNum(pt)})`;
     $("#conta-todos").textContent = `(${fmtNum(catalogo.length)})`;
+    $("#conta-horror").textContent = horrorIds.size ? `(${fmtNum(horrorIds.size)})` : "";
     const dataColeta = (meta.coletado_em || "").slice(0, 10).split("-").reverse().join("/");
     $("#rodape-meta").textContent =
       `Catálogo coletado em ${dataColeta}: ${fmtNum(meta.total)} livros em ${Object.keys(meta.idiomas || {}).length} idiomas.`;
@@ -88,6 +96,24 @@ function montarIdiomas() {
       `<option value="${l.replace(/"/g, "&quot;")}">${idiomaPT(l)} (${fmtNum(n)})</option>`).join("");
 }
 
+function montarAutoresHorror() {
+  const nav = $("#horror-autores");
+  const destaque = (horrorMeta && horrorMeta.autores_destaque) || [];
+  const contagens = (horrorMeta && horrorMeta.autores) || {};
+  nav.innerHTML = "";
+  for (const autor of destaque) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip-autor";
+    btn.textContent = contagens[autor] ? `${autor} (${fmtNum(contagens[autor])})` : autor;
+    btn.addEventListener("click", () => {
+      $("#busca").value = autor;
+      aplicarFiltros();
+    });
+    nav.appendChild(btn);
+  }
+}
+
 /* ---------- busca / filtros / ordenação ---------- */
 function aplicarFiltros() {
   const q = norm($("#busca").value.trim());
@@ -101,6 +127,7 @@ function aplicarFiltros() {
     const porId = new Map(catalogo.map((l) => [l.i, l]));
     lista = ids.map((id) => porId.get(id)).filter(Boolean);
   } else if (view === "portugues") lista = catalogo.filter((l) => l.l === "Portuguese");
+  else if (view === "horror") lista = catalogo.filter((l) => horrorIds.has(l.i));
   else lista = catalogo.slice();
 
   const idioma = $("#idioma").value;
@@ -120,6 +147,7 @@ function aplicarFiltros() {
   $("#grade").innerHTML = "";
   renderizarMais();
   const rotulo = { portugues: "em português", todos: "em todos os idiomas",
+                   horror: "de horror e terror cósmico",
                    favoritos: "nos favoritos", continuar: "para continuar ouvindo" }[view];
   $("#status").textContent = resultados.length
     ? `${fmtNum(resultados.length)} ${resultados.length === 1 ? "audiolivro" : "audiolivros"} ${rotulo}` +
@@ -415,6 +443,7 @@ document.querySelectorAll(".chip").forEach((chip) => {
     document.querySelectorAll(".chip").forEach((c) =>
       c.setAttribute("aria-pressed", String(c === chip)));
     if (view === "portugues") $("#idioma").value = "";
+    $("#horror-autores").hidden = view !== "horror";
     aplicarFiltros();
   });
 });
@@ -428,6 +457,7 @@ $("#idioma").addEventListener("change", () => {
     view = "todos";
     document.querySelectorAll(".chip").forEach((c) =>
       c.setAttribute("aria-pressed", String(c.dataset.view === "todos")));
+    $("#horror-autores").hidden = true;
   }
   aplicarFiltros();
 });

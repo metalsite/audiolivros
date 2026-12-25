@@ -2,9 +2,10 @@
    Cache do app shell + dados do catálogo (stale-while-revalidate).
    Áudio é streaming do Archive.org: nunca entra no cache.
    Ao publicar uma versão nova, aumente a versão abaixo. */
-const VERSAO = "audiolivros-v1";
+const VERSAO = "audiolivros-v2";
 const SHELL = ["./", "index.html", "styles.css", "app.js",
-               "manifest.webmanifest", "icon.svg", "data/meta.json"];
+               "manifest.webmanifest", "icon.svg", "data/meta.json",
+               "data/horror.json"];
 
 self.addEventListener("install", (ev) => {
   ev.waitUntil(caches.open(VERSAO).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
