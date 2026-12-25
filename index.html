@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Audiolivros — catálogo completo gratuito</title>
+<meta name="description" content="Aplicativo de audiolivros gratuitos: catálogo completo do LibriVox, com destaque para os títulos em português. Ouça por capítulos, continue de onde parou e salve favoritos.">
+<meta name="theme-color" content="#14100c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <div class="marca" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="40" height="40"><rect x="4" y="4" width="56" height="56" rx="14" fill="#241a10"/><path d="M18 20c5-2.6 10-2.6 14 .8 4-3.4 9-3.4 14-.8v24c-5-2.6-10-2.6-14 .8-4-3.4-9-3.4-14-.8z" fill="none" stroke="#e8a33d" stroke-width="3" stroke-linejoin="round"/><path d="M32 20.8v24" stroke="#e8a33d" stroke-width="3"/><path d="M14 30v6a4 4 0 0 0 4 4h2V26h-2a4 4 0 0 0-4 4zm36 0v6a4 4 0 0 1-4 4h-2V26h2a4 4 0 0 1 4 4z" fill="#f3e5cf"/></svg>
+    </div>
+    <div>
+      <h1>Audiolivros</h1>
+      <p class="subtitulo" id="resumo-catalogo">Carregando o catálogo completo…</p>
+    </div>
+  </div>
+  <div class="busca-linha">
+    <label class="sr-only" for="busca">Buscar por título ou autor</label>
+    <input id="busca" type="search" inputmode="search" autocomplete="off"
+           placeholder="Buscar título ou autor em todo o catálogo…">
+  </div>
+  <nav class="chips" aria-label="Filtros rápidos">
+    <button type="button" class="chip" data-view="portugues" aria-pressed="true">Em português <span id="conta-pt" class="chip-num"></span></button>
+    <button type="button" class="chip" data-view="todos" aria-pressed="false">Todos os idiomas <span id="conta-todos" class="chip-num"></span></button>
+    <button type="button" class="chip" data-view="continuar" aria-pressed="false">Continuar ouvindo</button>
+    <button type="button" class="chip" data-view="favoritos" aria-pressed="false">Favoritos</button>
+  </nav>
+  <div class="controles">
+    <label>Idioma
+      <select id="idioma" aria-label="Filtrar por idioma"></select>
+    </label>
+    <label>Ordenar
+      <select id="ordenar" aria-label="Ordenar resultados">
+        <option value="titulo">Título (A–Z)</option>
+        <option value="autor">Autor (A–Z)</option>
+        <option value="recentes">Mais recentes no catálogo</option>
+        <option value="curtos">Mais curtos primeiro</option>
+        <option value="longos">Mais longos primeiro</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main>
+  <p id="status" class="status" role="status" aria-live="polite">Carregando…</p>
+  <section id="grade" class="grade" aria-label="Resultados"></section>
+  <div class="mais-linha">
+    <button type="button" id="mostrar-mais" class="btn-mais" hidden>Mostrar mais</button>
+  </div>
+
+  <footer class="rodape">
+    <h2>Sobre o catálogo e os direitos</h2>
+    <p>Catálogo completo coletado da <a href="https://librivox.org/api/info" target="_blank" rel="noopener">API oficial do LibriVox</a>.
+    As gravações são leituras de voluntários de obras em domínio público nos Estados Unidos, e os arquivos de áudio ficam hospedados no Archive.org.
+    A situação de direitos pode variar em outros países, incluindo o Brasil — confira a ficha oficial de cada livro antes de reutilizar o conteúdo.</p>
+    <p id="rodape-meta"></p>
+    <p>Sem login, sem anúncios. Favoritos e progresso ficam salvos só neste aparelho. O áudio é transmitido pela internet (streaming); o aplicativo e o catálogo funcionam offline depois da primeira visita.</p>
+  </footer>
+</main>
+
+<div id="detalhe-fundo" class="modal-fundo" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detalhe-titulo">
+    <button type="button" id="detalhe-fechar" class="btn-fechar" aria-label="Fechar detalhes">✕</button>
+    <div id="detalhe-conteudo"></div>
+  </div>
+</div>
+
+<div id="player" class="player" hidden>
+  <div class="player-info">
+    <img id="player-capa" alt="" referrerpolicy="no-referrer" hidden>
+    <div class="player-textos">
+      <strong id="player-livro"></strong>
+      <span id="player-capitulo"></span>
+    </div>
+  </div>
+  <div class="player-progresso">
+    <span id="tempo-atual">0:00</span>
+    <label class="sr-only" for="progresso">Posição no capítulo</label>
+    <input id="progresso" type="range" min="0" max="1000" value="0" step="1">
+    <span id="tempo-total">0:00</span>
+  </div>
+  <div class="player-botoes">
+    <button type="button" id="btn-anterior" aria-label="Capítulo anterior">⏮</button>
+    <button type="button" id="btn-play" class="btn-play" aria-label="Tocar ou pausar">▶</button>
+    <button type="button" id="btn-proximo" aria-label="Próximo capítulo">⏭</button>
+    <label class="player-opcao">Velocidade
+      <select id="velocidade" aria-label="Velocidade de reprodução">
+        <option value="0.75">0,75×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.25">1,25×</option>
+        <option value="1.5">1,5×</option>
+        <option value="1.75">1,75×</option>
+        <option value="2">2×</option>
+      </select>
+    </label>
+    <label class="player-opcao">Dormir em
+      <select id="sono" aria-label="Temporizador de sono">
+        <option value="0" selected>Desligado</option>
+        <option value="5">5 min</option>
+        <option value="10">10 min</option>
+        <option value="15">15 min</option>
+        <option value="30">30 min</option>
+        <option value="45">45 min</option>
+        <option value="60">60 min</option>
+      </select>
+    </label>
+  </div>
+  <p id="player-aviso" class="player-aviso" role="status" aria-live="polite"></p>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+<script src="app.js" defer></script>
+</body>
+</html>
