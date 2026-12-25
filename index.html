@@ -6,10 +6,15 @@
 <title>Audiolivros — catálogo completo gratuito</title>
 <meta name="description" content="Aplicativo de audiolivros gratuitos: catálogo completo do LibriVox, com destaque para os títulos em português. Ouça por capítulos, continue de onde parou e salve favoritos.">
 <meta name="theme-color" content="#14100c">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Audiolivros">
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="topo">
@@ -17,17 +22,24 @@
     <div class="marca" aria-hidden="true">
       <svg viewBox="0 0 64 64" width="40" height="40"><rect x="4" y="4" width="56" height="56" rx="14" fill="#241a10"/><path d="M18 20c5-2.6 10-2.6 14 .8 4-3.4 9-3.4 14-.8v24c-5-2.6-10-2.6-14 .8-4-3.4-9-3.4-14-.8z" fill="none" stroke="#e8a33d" stroke-width="3" stroke-linejoin="round"/><path d="M32 20.8v24" stroke="#e8a33d" stroke-width="3"/><path d="M14 30v6a4 4 0 0 0 4 4h2V26h-2a4 4 0 0 0-4 4zm36 0v6a4 4 0 0 1-4 4h-2V26h2a4 4 0 0 1 4 4z" fill="#f3e5cf"/></svg>
     </div>
-    <div>
+    <div class="topo-textos">
       <h1>Audiolivros</h1>
       <p class="subtitulo" id="resumo-catalogo">Carregando o catálogo completo…</p>
     </div>
+    <button type="button" id="btn-instalar" class="btn-instalar" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 3v10m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Instalar app
+    </button>
   </div>
+</header>
+
+<div class="barra-fixa">
   <div class="busca-linha">
     <label class="sr-only" for="busca">Buscar por título ou autor</label>
-    <input id="busca" type="search" inputmode="search" autocomplete="off"
+    <input id="busca" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
            placeholder="Buscar título ou autor em todo o catálogo…">
   </div>
-  <nav class="chips" aria-label="Filtros rápidos">
+  <nav class="chips chips-principais" aria-label="Filtros rápidos">
     <button type="button" class="chip" data-view="portugues" aria-pressed="true">Em português <span id="conta-pt" class="chip-num"></span></button>
     <button type="button" class="chip" data-view="todos" aria-pressed="false">Todos os idiomas <span id="conta-todos" class="chip-num"></span></button>
     <button type="button" class="chip chip-horror" data-view="horror" aria-pressed="false">Horror e terror cósmico <span id="conta-horror" class="chip-num"></span></button>
@@ -35,23 +47,25 @@
     <button type="button" class="chip" data-view="favoritos" aria-pressed="false">Favoritos</button>
   </nav>
   <nav id="horror-autores" class="chips chips-autores" aria-label="Autores de horror e terror cósmico" hidden></nav>
-  <div class="controles">
-    <label>Idioma
-      <select id="idioma" aria-label="Filtrar por idioma"></select>
-    </label>
-    <label>Ordenar
-      <select id="ordenar" aria-label="Ordenar resultados">
-        <option value="titulo">Título (A–Z)</option>
-        <option value="autor">Autor (A–Z)</option>
-        <option value="recentes">Mais recentes no catálogo</option>
-        <option value="curtos">Mais curtos primeiro</option>
-        <option value="longos">Mais longos primeiro</option>
-      </select>
-    </label>
-  </div>
-</header>
+</div>
+
+<div class="controles">
+  <label>Idioma
+    <select id="idioma" aria-label="Filtrar por idioma"></select>
+  </label>
+  <label>Ordenar
+    <select id="ordenar" aria-label="Ordenar resultados">
+      <option value="titulo">Título (A–Z)</option>
+      <option value="autor">Autor (A–Z)</option>
+      <option value="recentes">Mais recentes no catálogo</option>
+      <option value="curtos">Mais curtos primeiro</option>
+      <option value="longos">Mais longos primeiro</option>
+    </select>
+  </label>
+</div>
 
 <main>
+  <p id="carregando-completo" class="carregando-completo" role="status" aria-live="polite" hidden></p>
   <p id="status" class="status" role="status" aria-live="polite">Carregando…</p>
   <section id="grade" class="grade" aria-label="Resultados"></section>
   <div class="mais-linha">
@@ -65,8 +79,32 @@
     A situação de direitos pode variar em outros países, incluindo o Brasil — confira a ficha oficial de cada livro antes de reutilizar o conteúdo.</p>
     <p id="rodape-meta"></p>
     <p>Sem login, sem anúncios. Favoritos e progresso ficam salvos só neste aparelho. O áudio é transmitido pela internet (streaming); o aplicativo e o catálogo funcionam offline depois da primeira visita.</p>
+    <p id="instalar-dica" class="instalar-dica" hidden>Para instalar: abra o menu do navegador e toque em “Instalar app” ou “Adicionar à tela inicial”.</p>
   </footer>
 </main>
+
+<nav id="nav-inferior" class="nav-inferior" aria-label="Navegação principal">
+  <button type="button" class="nav-btn" data-view="portugues" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Português</span>
+  </button>
+  <button type="button" class="nav-btn nav-horror" data-view="horror" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 3.9-2.5 5.2-.9.9-1.5 1.6-1.5 2.8H9c0-1.2-.6-1.9-1.5-2.8C6.2 13.9 5 12.4 5 10a7 7 0 0 1 7-7zM9.5 21h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1.15" fill="currentColor"/><circle cx="15" cy="10.5" r="1.15" fill="currentColor"/></svg>
+    <span>Horror</span>
+  </button>
+  <button type="button" class="nav-btn" data-view="todos" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    <span>Todos</span>
+  </button>
+  <button type="button" class="nav-btn" data-view="continuar" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 1 1-1 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 4v6h6M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Continuar</span>
+  </button>
+  <button type="button" class="nav-btn" data-view="favoritos" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Favoritos</span>
+  </button>
+</nav>
 
 <div id="detalhe-fundo" class="modal-fundo" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detalhe-titulo">
@@ -76,7 +114,7 @@
 </div>
 
 <div id="player" class="player" hidden>
-  <div class="player-info">
+  <div class="player-info" id="player-info">
     <img id="player-capa" alt="" referrerpolicy="no-referrer" hidden>
     <div class="player-textos">
       <strong id="player-livro"></strong>
@@ -91,7 +129,7 @@
   </div>
   <div class="player-botoes">
     <button type="button" id="btn-anterior" aria-label="Capítulo anterior">⏮</button>
-    <button type="button" id="btn-play" class="btn-play" aria-label="Tocar ou pausar">▶</button>
+    <button type="button" id="btn-play" class="btn-play" aria-label="Tocar">▶</button>
     <button type="button" id="btn-proximo" aria-label="Próximo capítulo">⏭</button>
     <label class="player-opcao">Velocidade
       <select id="velocidade" aria-label="Velocidade de reprodução">
@@ -115,10 +153,38 @@
       </select>
     </label>
   </div>
+  <button type="button" id="player-expandir" class="player-expandir" aria-expanded="false"
+          aria-controls="player" aria-label="Expandir player">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
   <p id="player-aviso" class="player-aviso" role="status" aria-live="polite"></p>
 </div>
 
 <audio id="audio" preload="metadata"></audio>
-<script src="app.js" defer></script>
+<script>
+/* Guard anti-mistura de versões: roda mesmo se um service worker antigo
+   servir o app.js velho (o cache antigo casa URLs ignorando "?v=").
+   Força a checagem de atualização do SW sem cache HTTP e, quando o SW
+   novo assume o controle, recarrega uma vez para HTML/JS/CSS virem
+   todos da mesma versão. */
+(function () {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    var tinhaControlador = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!tinhaControlador) return;
+      var agora = Date.now(), ultimo = 0;
+      try { ultimo = Number(sessionStorage.getItem("audiolivros:sw-recarregou") || 0); } catch (e) {}
+      if (agora - ultimo < 60000) return; // nunca entra em loop de reload
+      try { sessionStorage.setItem("audiolivros:sw-recarregou", String(agora)); } catch (e) {}
+      window.location.reload();
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then(function (registro) { return registro.update(); })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+<script src="app.js?v=3" defer></script>
 </body>
 </html>

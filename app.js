@@ -1,17 +1,25 @@
 "use strict";
 /* Audiolivros — catálogo completo do LibriVox (índice local em data/*.json).
+   Carregamento em etapas: meta + horror + essencial (português + horror)
+   renderizam de imediato; os 12 chunks completos chegam em segundo plano
+   e são mesclados sem duplicar por id. Se essencial.json falhar, cai para
+   o carregamento completo antes de renderizar (comportamento anterior).
    Detalhe/capítulos sob demanda via JSONP (a API não envia cabeçalho CORS;
    format=jsonp&callback= foi testado e funciona). Áudio: listen_url oficial. */
 const $ = (s) => document.querySelector(s);
 const PAGE = 60;
 const LS_FAV = "audiolivros:favoritos";
 const LS_PROG = "audiolivros:progresso";
+const VIEWS = ["portugues", "todos", "horror", "continuar", "favoritos"];
 
-let catalogo = [];          // todos os livros do índice
+let catalogo = [];          // livros já carregados (essencial, depois tudo)
+let idsCarregados = new Set();
 let meta = null;
 let view = "portugues";     // portugues | todos | horror | continuar | favoritos
 let horrorIds = new Set();  // ids da prateleira Horror e terror cósmico
 let horrorMeta = null;
+let horrorEstado = "carregando"; // carregando | ok | erro
+let estadoCompleto = "carregando"; // carregando | completo | parcial
 let resultados = [];
 let exibidos = 0;
 let detalheAtual = null;    // livro (índice) aberto no modal
@@ -21,10 +29,11 @@ let sonoTimer = null;
 let ultimoSalvo = 0;
 let toqueSeq = 0;
 let ultimoFoco = null;
+let promptInstalar = null;
 
 const audio = $("#audio");
 const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const fmtNum = (n) => n.toLocaleString("pt-BR");
+const fmtNum = (n) => Number(n || 0).toLocaleString("pt-BR");
 function fmtTempo(seg) {
   if (!isFinite(seg) || seg < 0) seg = 0;
   seg = Math.floor(seg);
@@ -51,51 +60,147 @@ let progresso = lerJSON(LS_PROG, {}); // {id: {cap, pos, tituloCap, atualizado}}
 function salvarFavoritos() { try { localStorage.setItem(LS_FAV, JSON.stringify([...favoritos])); } catch {} }
 function salvarProgresso() { try { localStorage.setItem(LS_PROG, JSON.stringify(progresso)); } catch {} }
 
-/* ---------- carregamento do catálogo ---------- */
-async function carregarCatalogo() {
-  const status = $("#status");
+/* ---------- carregamento do catálogo (em etapas) ---------- */
+function listaDeLivros(dados) {
+  if (Array.isArray(dados)) return dados;
+  if (dados && Array.isArray(dados.livros)) return dados.livros;
+  if (dados && Array.isArray(dados.items)) return dados.items;
+  if (dados && Array.isArray(dados.catalogo)) return dados.catalogo;
+  if (dados && Array.isArray(dados.books)) return dados.books;
+  return null;
+}
+function mesclarLivros(livros) {
+  let novos = 0;
+  for (const l of livros || []) {
+    if (!l || l.i == null || idsCarregados.has(l.i)) continue;
+    l._busca = norm(l.t + " " + l.a);
+    idsCarregados.add(l.i);
+    catalogo.push(l);
+    novos++;
+  }
+  return novos;
+}
+async function buscarJSON(url) {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(url + " → HTTP " + resp.status);
+  return resp.json();
+}
+async function carregarHorror() {
+  horrorEstado = "carregando";
   try {
-    meta = await (await fetch("data/meta.json")).json();
-    const chunks = meta.chunks || [];
-    let feitos = 0;
-    const partes = await Promise.all(chunks.map(async (nome) => {
-      const dados = await (await fetch("data/" + nome)).json();
-      feitos++;
-      status.textContent = `Carregando o catálogo completo… (${feitos}/${chunks.length})`;
-      return dados;
-    }));
-    catalogo = partes.flat();
-    for (const l of catalogo) l._busca = norm(l.t + " " + l.a);
-    try {
-      horrorMeta = await (await fetch("data/horror.json")).json();
-      horrorIds = new Set(horrorMeta.ids || []);
-    } catch { horrorIds = new Set(); }
-    montarIdiomas();
-    montarAutoresHorror();
-    const pt = catalogo.filter((l) => l.l === "Portuguese").length;
-    $("#resumo-catalogo").textContent =
-      `${fmtNum(catalogo.length)} audiolivros gratuitos · ${fmtNum(pt)} em português`;
-    $("#conta-pt").textContent = `(${fmtNum(pt)})`;
-    $("#conta-todos").textContent = `(${fmtNum(catalogo.length)})`;
-    $("#conta-horror").textContent = horrorIds.size ? `(${fmtNum(horrorIds.size)})` : "";
+    horrorMeta = await buscarJSON("data/horror.json");
+    horrorIds = new Set(horrorMeta.ids || []);
+    horrorEstado = horrorIds.size ? "ok" : "erro";
+  } catch {
+    horrorIds = new Set();
+    horrorEstado = "erro";
+  }
+  return horrorEstado === "ok";
+}
+function atualizarContagens() {
+  // Contagens reais vêm do meta/horror, mesmo antes de o catálogo completo chegar.
+  const total = (meta && meta.total) || catalogo.length;
+  const pt = (meta && meta.idiomas && meta.idiomas.Portuguese) ??
+    catalogo.filter((l) => l.l === "Portuguese").length;
+  const horrorTotal = (horrorMeta && horrorMeta.total) || horrorIds.size;
+  $("#resumo-catalogo").textContent =
+    `${fmtNum(total)} audiolivros gratuitos · ${fmtNum(pt)} em português`;
+  $("#conta-pt").textContent = `(${fmtNum(pt)})`;
+  $("#conta-todos").textContent = `(${fmtNum(total)})`;
+  $("#conta-horror").textContent = horrorTotal ? `(${fmtNum(horrorTotal)})` : "";
+  if (meta) {
     const dataColeta = (meta.coletado_em || "").slice(0, 10).split("-").reverse().join("/");
     $("#rodape-meta").textContent =
       `Catálogo coletado em ${dataColeta}: ${fmtNum(meta.total)} livros em ${Object.keys(meta.idiomas || {}).length} idiomas.`;
-    aplicarFiltros();
+  }
+}
+function mostrarIndicadorCompleto(texto) {
+  const el = $("#carregando-completo");
+  if (!el) return;
+  if (texto) { el.textContent = texto; el.hidden = false; }
+  else { el.textContent = ""; el.hidden = true; }
+}
+async function carregarCatalogo() {
+  const status = $("#status");
+  try {
+    const [metaRes, horrorOk, essencialRes] = await Promise.allSettled([
+      buscarJSON("data/meta.json"),
+      carregarHorror(),
+      buscarJSON("data/essencial.json"),
+    ]);
+    if (metaRes.status !== "fulfilled") throw metaRes.reason;
+    meta = metaRes.value;
+    const chunks = meta.chunks || [];
+    const essencial = essencialRes.status === "fulfilled"
+      ? listaDeLivros(essencialRes.value) : null;
+
+    montarAutoresHorror();
+    atualizarContagens();
+
+    if (essencial && essencial.length) {
+      // Etapa 1: português + horror na tela de imediato, contagens reais.
+      mesclarLivros(essencial);
+      montarIdiomas();
+      aplicarFiltros();
+      // Etapa 2: catálogo completo em segundo plano, sem duplicar por id.
+      carregarCompletoEmSegundoPlano(chunks);
+    } else {
+      // Sem essencial.json: carregamento completo antes de renderizar.
+      await carregarCompletoEmSegundoPlano(chunks, true);
+      montarIdiomas();
+      aplicarFiltros();
+    }
   } catch (e) {
     status.textContent = "Não foi possível carregar o catálogo. Verifique a conexão e recarregue a página.";
+    mostrarIndicadorCompleto(null);
+  }
+}
+async function carregarCompletoEmSegundoPlano(chunks, aguardarRender = false) {
+  let feitos = 0, falhas = 0;
+  const totalChunks = chunks.length;
+  const atualizar = () => mostrarIndicadorCompleto(
+    `Carregando catálogo completo… ${feitos}/${totalChunks} — busca completa em instantes`);
+  atualizar();
+  await Promise.all(chunks.map(async (nome) => {
+    try {
+      mesclarLivros(listaDeLivros(await buscarJSON("data/" + nome)) || []);
+    } catch { falhas++; }
+    feitos++;
+    atualizar();
+  }));
+  if (falhas) {
+    estadoCompleto = "parcial";
+    mostrarIndicadorCompleto(
+      `Não foi possível carregar todo o catálogo (${totalChunks - falhas}/${totalChunks} partes). ` +
+      "A busca está limitada aos títulos já carregados — recarregue a página para tentar de novo.");
+  } else {
+    estadoCompleto = "completo";
+    mostrarIndicadorCompleto(null);
+  }
+  atualizarContagens();
+  if (!aguardarRender) {
+    montarIdiomas(); // mantém o idioma selecionado
+    aplicarFiltros({ manterExibidos: true });
   }
 }
 function montarIdiomas() {
   const sel = $("#idioma");
-  const contagens = new Map();
-  for (const l of catalogo) contagens.set(l.l, (contagens.get(l.l) || 0) + 1);
-  const ordenados = [...contagens.entries()].sort((a, b) => b[1] - a[1]);
-  sel.innerHTML = `<option value="">Todos (${fmtNum(catalogo.length)})</option>` +
-    ordenados.map(([l, n]) =>
-      `<option value="${l.replace(/"/g, "&quot;")}">${idiomaPT(l)} (${fmtNum(n)})</option>`).join("");
+  const selecionado = sel.value;
+  // Contagens reais do meta (válidas já na etapa essencial); sem meta, conta o carregado.
+  let entradas;
+  if (meta && meta.idiomas && Object.keys(meta.idiomas).length) {
+    entradas = Object.entries(meta.idiomas).sort((a, b) => b[1] - a[1]);
+  } else {
+    const contagens = new Map();
+    for (const l of catalogo) contagens.set(l.l, (contagens.get(l.l) || 0) + 1);
+    entradas = [...contagens.entries()].sort((a, b) => b[1] - a[1]);
+  }
+  const total = (meta && meta.total) || catalogo.length;
+  sel.innerHTML = `<option value="">Todos (${fmtNum(total)})</option>` +
+    entradas.map(([l, n]) =>
+      `<option value="${String(l).replace(/"/g, "&quot;")}">${idiomaPT(l)} (${fmtNum(n)})</option>`).join("");
+  if ([...sel.options].some((o) => o.value === selecionado)) sel.value = selecionado;
 }
-
 function montarAutoresHorror() {
   const nav = $("#horror-autores");
   const destaque = (horrorMeta && horrorMeta.autores_destaque) || [];
@@ -112,12 +217,58 @@ function montarAutoresHorror() {
     });
     nav.appendChild(btn);
   }
+  nav.hidden = view !== "horror" || !destaque.length;
 }
 
 /* ---------- busca / filtros / ordenação ---------- */
-function aplicarFiltros() {
+function aplicarFiltros(opcoes = {}) {
+  const exibidosAntes = exibidos;
   const q = norm($("#busca").value.trim());
   const termos = q ? q.split(/\s+/) : [];
+
+  // Defesa: prateleira de horror sem ids nunca vira "catálogo inteiro".
+  if (view === "horror" && !horrorIds.size) {
+    resultados = [];
+    exibidos = 0;
+    const grade = $("#grade");
+    grade.innerHTML = "";
+    const aviso = document.createElement("div");
+    aviso.className = "aviso vazio";
+    const texto = document.createElement("p");
+    texto.textContent = horrorEstado === "carregando"
+      ? "Carregando a prateleira de horror e terror cósmico…"
+      : "Não foi possível carregar a prateleira de horror e terror cósmico agora. Confira a conexão e tente de novo.";
+    aviso.appendChild(texto);
+    if (horrorEstado !== "carregando") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-mais";
+      btn.textContent = "Tentar de novo";
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        btn.textContent = "Tentando…";
+        const ok = await carregarHorror();
+        if (ok) {
+          // Garante os livros da prateleira mesmo se o essencial tiver falhado.
+          const faltando = [...horrorIds].some((id) => !idsCarregados.has(id));
+          if (faltando && estadoCompleto !== "completo") {
+            try { mesclarLivros(listaDeLivros(await buscarJSON("data/essencial.json")) || []); } catch {}
+          }
+          montarAutoresHorror();
+          atualizarContagens();
+        }
+        aplicarFiltros();
+      });
+      aviso.appendChild(btn);
+    }
+    grade.appendChild(aviso);
+    $("#mostrar-mais").hidden = true;
+    $("#status").textContent = horrorEstado === "carregando"
+      ? "Carregando a prateleira de horror e terror cósmico…"
+      : "Prateleira de horror indisponível no momento.";
+    return;
+  }
+
   let lista;
   if (view === "favoritos") lista = catalogo.filter((l) => favoritos.has(l.i));
   else if (view === "continuar") {
@@ -146,15 +297,24 @@ function aplicarFiltros() {
   exibidos = 0;
   $("#grade").innerHTML = "";
   renderizarMais();
-  const rotulo = { portugues: "em português", todos: "em todos os idiomas",
-                   horror: "de horror e terror cósmico",
-                   favoritos: "nos favoritos", continuar: "para continuar ouvindo" }[view];
-  $("#status").textContent = resultados.length
+  if (opcoes.manterExibidos) {
+    while (exibidos < exibidosAntes && exibidos < resultados.length) renderizarMais();
+  }
+  const rotulos = { portugues: "em português", todos: "em todos os idiomas",
+                    horror: "de horror e terror cósmico",
+                    favoritos: "nos favoritos", continuar: "para continuar ouvindo" };
+  const rotulo = rotulos[view] || "no catálogo"; // nunca "undefined"
+  const notaParcial = estadoCompleto === "carregando"
+    ? " Catálogo completo ainda carregando: a busca cobre os títulos já carregados."
+    : estadoCompleto === "parcial"
+      ? " Busca limitada aos títulos carregados (parte do catálogo não chegou)."
+      : "";
+  $("#status").textContent = (resultados.length
     ? `${fmtNum(resultados.length)} ${resultados.length === 1 ? "audiolivro" : "audiolivros"} ${rotulo}` +
       (q ? ` para “${$("#busca").value.trim()}”` : "") + "."
     : (view === "favoritos" ? "Nenhum favorito ainda. Toque no coração de um livro para guardá-lo aqui."
       : view === "continuar" ? "Nada por aqui ainda. Comece um audiolivro e ele aparece nesta lista."
-      : "Nenhum audiolivro encontrado com esses critérios.");
+      : "Nenhum audiolivro encontrado com esses critérios.")) + notaParcial;
 }
 function renderizarMais() {
   const grade = $("#grade");
@@ -209,6 +369,8 @@ function criarCard(livro) {
     if (favoritos.has(livro.i)) favoritos.delete(livro.i); else favoritos.add(livro.i);
     salvarFavoritos();
     btn.setAttribute("aria-pressed", String(favoritos.has(livro.i)));
+    btn.setAttribute("aria-label",
+      `${favoritos.has(livro.i) ? "Remover dos favoritos" : "Adicionar aos favoritos"}: ${livro.t}`);
     if (view === "favoritos") aplicarFiltros();
   });
   return card;
@@ -264,7 +426,8 @@ async function abrirDetalhe(livro) {
     renderizarDetalhe(livro, det);
   } catch (e) {
     if (detalheAtual !== livro) return;
-    conteudo.querySelector(".status").outerHTML =
+    const statusEl = conteudo.querySelector(".status");
+    if (statusEl) statusEl.outerHTML =
       `<div class="aviso">Não foi possível carregar os capítulos agora (conexão ou API fora do ar).
        Tente de novo em instantes. Ficha oficial:
        <a href="https://librivox.org/search?title=${encodeURIComponent(livro.t)}" target="_blank" rel="noopener">buscar no LibriVox</a>.</div>`;
@@ -324,6 +487,19 @@ function fecharDetalhe() {
 }
 
 /* ---------- player ---------- */
+function atualizarEspacamentoPlayer() {
+  const player = $("#player");
+  const altura = player && !player.hidden ? player.offsetHeight : 0;
+  document.documentElement.style.setProperty("--player-altura", altura + "px");
+}
+function definirPlayerExpandido(expandido) {
+  const player = $("#player");
+  player.classList.toggle("expandido", expandido);
+  const btn = $("#player-expandir");
+  btn.setAttribute("aria-expanded", String(expandido));
+  btn.setAttribute("aria-label", expandido ? "Recolher player" : "Expandir player");
+  atualizarEspacamentoPlayer();
+}
 function tocarCapitulo(livro, secoes, indice, posicaoInicial = 0) {
   const sec = secoes[indice];
   if (!sec || !sec.listen_url) return;
@@ -336,6 +512,7 @@ function tocarCapitulo(livro, secoes, indice, posicaoInicial = 0) {
   const capa = $("#player-capa");
   if (livro.c) { capa.src = livro.c; capa.hidden = false; capa.onerror = () => { capa.hidden = true; }; }
   else capa.hidden = true;
+  $("#btn-proximo").disabled = indice + 1 >= secoes.length;
   $("#player-aviso").textContent = "Carregando o áudio… (o Archive.org pode demorar alguns segundos)";
   audio.src = sec.listen_url;
   audio.playbackRate = Number($("#velocidade").value) || 1;
@@ -344,6 +521,8 @@ function tocarCapitulo(livro, secoes, indice, posicaoInicial = 0) {
     if (posicaoInicial > 5 && isFinite(audio.duration) && posicaoInicial < audio.duration - 5) {
       audio.currentTime = posicaoInicial;
     }
+    $("#tempo-total").textContent = fmtTempo(audio.duration);
+    atualizarMediaSession();
     audio.removeEventListener("loadedmetadata", aoCarregar);
   };
   audio.addEventListener("loadedmetadata", aoCarregar);
@@ -351,6 +530,8 @@ function tocarCapitulo(livro, secoes, indice, posicaoInicial = 0) {
     $("#player-aviso").textContent = "Toque no botão de play para começar a ouvir.";
   });
   registrarProgresso(true);
+  atualizarMediaSession();
+  atualizarEspacamentoPlayer();
   if (detalheAtual && detalheAtual.i === livro.i && secoesAtuais.length) {
     // atualiza o destaque do capítulo atual sem recarregar a API
     document.querySelectorAll(".capitulo").forEach((el, i) =>
@@ -370,8 +551,77 @@ function registrarProgresso(forcar = false) {
   };
   salvarProgresso();
 }
-audio.addEventListener("play", () => { $("#btn-play").textContent = "⏸"; $("#player-aviso").textContent = ""; });
-audio.addEventListener("pause", () => { $("#btn-play").textContent = "▶"; registrarProgresso(true); });
+function capituloAnterior() {
+  if (!tocando) return;
+  if (tocando.indice > 0) tocarCapitulo(tocando.livro, tocando.secoes, tocando.indice - 1, 0);
+  else audio.currentTime = 0;
+}
+function proximoCapitulo() {
+  if (tocando && tocando.indice + 1 < tocando.secoes.length)
+    tocarCapitulo(tocando.livro, tocando.secoes, tocando.indice + 1, 0);
+}
+
+/* Media Session: controles na tela de bloqueio / notificação (quando suportado) */
+function atualizarMediaSession() {
+  try {
+    if (!("mediaSession" in navigator) || !tocando) return;
+    const sec = tocando.secoes[tocando.indice];
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: sec && sec.title ? sec.title : tocando.livro.t,
+      artist: tocando.livro.a || "LibriVox",
+      album: tocando.livro.t,
+      artwork: tocando.livro.c
+        ? [{ src: tocando.livro.c, sizes: "512x512", type: "image/jpeg" }] : [],
+    });
+    navigator.mediaSession.playbackState = audio.paused ? "paused" : "playing";
+    if (isFinite(audio.duration) && audio.duration > 0 &&
+        typeof navigator.mediaSession.setPositionState === "function") {
+      navigator.mediaSession.setPositionState({
+        duration: audio.duration,
+        playbackRate: audio.playbackRate || 1,
+        position: Math.min(audio.currentTime || 0, audio.duration),
+      });
+    }
+  } catch {}
+}
+function registrarMediaSession() {
+  try {
+    if (!("mediaSession" in navigator)) return;
+    const ms = navigator.mediaSession;
+    ms.setActionHandler("play", () => { audio.play().catch(() => {}); });
+    ms.setActionHandler("pause", () => audio.pause());
+    ms.setActionHandler("previoustrack", capituloAnterior);
+    ms.setActionHandler("nexttrack", proximoCapitulo);
+    ms.setActionHandler("seekto", (detalhes) => {
+      if (detalhes && isFinite(detalhes.seekTime)) {
+        audio.currentTime = detalhes.seekTime;
+        atualizarMediaSession();
+      }
+    });
+    ms.setActionHandler("seekbackward", (detalhes) => {
+      audio.currentTime = Math.max(0, (audio.currentTime || 0) - ((detalhes && detalhes.seekOffset) || 10));
+    });
+    ms.setActionHandler("seekforward", (detalhes) => {
+      const destino = (audio.currentTime || 0) + ((detalhes && detalhes.seekOffset) || 10);
+      audio.currentTime = isFinite(audio.duration) ? Math.min(destino, audio.duration) : destino;
+    });
+  } catch {}
+}
+
+let ultimaPosicaoMedia = 0;
+audio.addEventListener("play", () => {
+  $("#btn-play").textContent = "⏸";
+  $("#btn-play").setAttribute("aria-label", "Pausar");
+  $("#player-aviso").textContent = "";
+  atualizarMediaSession();
+  atualizarEspacamentoPlayer();
+});
+audio.addEventListener("pause", () => {
+  $("#btn-play").textContent = "▶";
+  $("#btn-play").setAttribute("aria-label", "Tocar");
+  registrarProgresso(true);
+  atualizarMediaSession();
+});
 audio.addEventListener("timeupdate", () => {
   if (isFinite(audio.duration) && audio.duration > 0) {
     $("#progresso").value = String(Math.round((audio.currentTime / audio.duration) * 1000));
@@ -379,16 +629,20 @@ audio.addEventListener("timeupdate", () => {
   $("#tempo-atual").textContent = fmtTempo(audio.currentTime);
   $("#progresso").setAttribute("aria-valuetext", `${fmtTempo(audio.currentTime)} de ${fmtTempo(audio.duration)}`);
   registrarProgresso();
+  const agora = Date.now();
+  if (agora - ultimaPosicaoMedia > 5000) { ultimaPosicaoMedia = agora; atualizarMediaSession(); }
 });
 audio.addEventListener("loadedmetadata", () => {
   $("#tempo-total").textContent = fmtTempo(audio.duration);
 });
+audio.addEventListener("seeked", atualizarMediaSession);
 audio.addEventListener("ended", () => {
   if (tocando && tocando.indice + 1 < tocando.secoes.length) {
-    tocarCapitulo(tocando.livro, tocando.secoes, tocando.indice + 1, 0);
+    proximoCapitulo();
   } else {
     $("#player-aviso").textContent = "Fim do audiolivro. 🎧";
     if (tocando) { delete progresso[tocando.livro.i]; salvarProgresso(); }
+    atualizarMediaSession();
   }
 });
 audio.addEventListener("error", () => {
@@ -399,14 +653,8 @@ $("#btn-play").addEventListener("click", () => {
   if (!tocando) return;
   if (audio.paused) audio.play().catch(() => {}); else audio.pause();
 });
-$("#btn-anterior").addEventListener("click", () => {
-  if (tocando && tocando.indice > 0) tocarCapitulo(tocando.livro, tocando.secoes, tocando.indice - 1, 0);
-  else if (tocando) audio.currentTime = 0;
-});
-$("#btn-proximo").addEventListener("click", () => {
-  if (tocando && tocando.indice + 1 < tocando.secoes.length)
-    tocarCapitulo(tocando.livro, tocando.secoes, tocando.indice + 1, 0);
-});
+$("#btn-anterior").addEventListener("click", capituloAnterior);
+$("#btn-proximo").addEventListener("click", proximoCapitulo);
 $("#progresso").addEventListener("input", (ev) => {
   if (isFinite(audio.duration) && audio.duration > 0)
     audio.currentTime = (Number(ev.target.value) / 1000) * audio.duration;
@@ -414,6 +662,7 @@ $("#progresso").addEventListener("input", (ev) => {
 $("#velocidade").addEventListener("change", (ev) => {
   audio.playbackRate = Number(ev.target.value) || 1;
   try { localStorage.setItem("audiolivros:velocidade", ev.target.value); } catch {}
+  atualizarMediaSession();
 });
 try {
   const velSalva = localStorage.getItem("audiolivros:velocidade");
@@ -432,20 +681,43 @@ $("#sono").addEventListener("change", (ev) => {
     }, min * 60 * 1000);
   }
 });
+$("#player-expandir").addEventListener("click", () =>
+  definirPlayerExpandido(!$("#player").classList.contains("expandido")));
+$("#player-info").addEventListener("click", () => {
+  // Tocar no mini-player (capa/título) expande no celular.
+  if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches &&
+      !$("#player").classList.contains("expandido")) {
+    definirPlayerExpandido(true);
+  }
+});
+if (typeof ResizeObserver === "function") {
+  new ResizeObserver(atualizarEspacamentoPlayer).observe($("#player"));
+}
+window.addEventListener("resize", atualizarEspacamentoPlayer);
 window.addEventListener("beforeunload", () => registrarProgresso(true));
 window.addEventListener("pagehide", () => registrarProgresso(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) registrarProgresso(true); });
 
-/* ---------- controles da lista ---------- */
-document.querySelectorAll(".chip").forEach((chip) => {
-  chip.addEventListener("click", () => {
-    view = chip.dataset.view;
-    document.querySelectorAll(".chip").forEach((c) =>
-      c.setAttribute("aria-pressed", String(c === chip)));
-    if (view === "portugues") $("#idioma").value = "";
-    $("#horror-autores").hidden = view !== "horror";
-    aplicarFiltros();
-  });
+/* ---------- navegação: chips (desktop) e barra inferior (celular) ---------- */
+function selecionarView(novaView, opcoes = {}) {
+  view = VIEWS.includes(novaView) ? novaView : "portugues";
+  document.querySelectorAll(".chip[data-view], .nav-btn[data-view]").forEach((btn) =>
+    btn.setAttribute("aria-pressed", String(btn.dataset.view === view)));
+  if (view === "portugues") $("#idioma").value = "";
+  const autores = $("#horror-autores");
+  autores.hidden = view !== "horror" || !autores.children.length;
+  aplicarFiltros();
+  if (opcoes.rolarTopo) {
+    const suave = !(window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    window.scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
+  }
+}
+document.querySelectorAll(".chip[data-view]").forEach((chip) => {
+  chip.addEventListener("click", () => selecionarView(chip.dataset.view));
+});
+document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+  btn.addEventListener("click", () => selecionarView(btn.dataset.view, { rolarTopo: true }));
 });
 let buscaTimer = null;
 $("#busca").addEventListener("input", () => {
@@ -454,10 +726,8 @@ $("#busca").addEventListener("input", () => {
 });
 $("#idioma").addEventListener("change", () => {
   if ($("#idioma").value && view === "portugues") {
-    view = "todos";
-    document.querySelectorAll(".chip").forEach((c) =>
-      c.setAttribute("aria-pressed", String(c.dataset.view === "todos")));
-    $("#horror-autores").hidden = true;
+    selecionarView("todos");
+    return;
   }
   aplicarFiltros();
 });
@@ -468,12 +738,68 @@ $("#detalhe-fundo").addEventListener("click", (ev) => {
   if (ev.target === ev.currentTarget) fecharDetalhe();
 });
 document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && !$("#detalhe-fundo").hidden) fecharDetalhe();
+  const fundo = $("#detalhe-fundo");
+  if (ev.key === "Escape") {
+    if (!fundo.hidden) fecharDetalhe();
+    else if ($("#player").classList.contains("expandido")) definirPlayerExpandido(false);
+    return;
+  }
+  if (ev.key === "Tab" && !fundo.hidden) {
+    // Mantém o foco dentro do diálogo enquanto ele está aberto.
+    const focaveis = fundo.querySelectorAll(
+      'button:not([disabled]), a[href], select, input, [tabindex]:not([tabindex="-1"])');
+    if (!focaveis.length) return;
+    const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+    if (ev.shiftKey && document.activeElement === primeiro) {
+      ev.preventDefault(); ultimo.focus();
+    } else if (!ev.shiftKey && document.activeElement === ultimo) {
+      ev.preventDefault(); primeiro.focus();
+    }
+  }
 });
 
-/* ---------- PWA ---------- */
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () =>
-    navigator.serviceWorker.register("sw.js").catch(() => {}));
+/* ---------- instalar o app (PWA) ---------- */
+function jaInstalado() {
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    navigator.standalone === true;
 }
+function atualizarInstalacao() {
+  const btn = $("#btn-instalar"), dica = $("#instalar-dica");
+  if (jaInstalado()) { btn.hidden = true; dica.hidden = true; return; }
+  btn.hidden = !promptInstalar;      // botão só quando o navegador oferece instalar
+  dica.hidden = !!promptInstalar;    // senão, instrução discreta no rodapé
+}
+window.addEventListener("beforeinstallprompt", (ev) => {
+  ev.preventDefault();
+  promptInstalar = ev;
+  atualizarInstalacao();
+});
+window.addEventListener("appinstalled", () => {
+  promptInstalar = null;
+  atualizarInstalacao();
+});
+$("#btn-instalar").addEventListener("click", async () => {
+  if (!promptInstalar) return;
+  const prompt = promptInstalar;
+  promptInstalar = null;
+  try {
+    prompt.prompt();
+    await prompt.userChoice;
+  } catch {}
+  atualizarInstalacao();
+});
+atualizarInstalacao();
+
+/* ---------- PWA / service worker ---------- */
+if ("serviceWorker" in navigator) {
+  // O guard inline do index.html já registra/atualiza o SW e recarrega uma
+  // vez se um SW novo assumir (anti-mistura de versões); aqui só reforçamos
+  // a checagem de atualização ao carregar, sem cache HTTP do sw.js.
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then((registro) => registro.update().catch(() => {}))
+      .catch(() => {});
+  });
+}
+registrarMediaSession();
 carregarCatalogo();
