@@ -1,29 +1,38 @@
-/* Service worker — Audiolivros v8.
+/* Service worker — Audiolivros v9.
    Estratégias (para nunca misturar versões):
-   - HTML/JS/CSS/manifest: NETWORK-FIRST (rede primeiro; cache só como
-     reserva offline, com correspondência exata de URL — app.js?v=8 nunca
-     recebe um app.js antigo do cache).
-   - Dados do catálogo (data/*.json) e ícones: stale-while-revalidate
-     (abre rápido/offline e atualiza em segundo plano). data/autores.json
-     NÃO entra no precache (carregamento preguiçoso da seção Autores);
-     ele entra no cache pelo SWR depois do primeiro uso.
+   - HTML/JS/CSS/manifest E dados do catálogo (data/*.json?v=9):
+     NETWORK-FIRST com revalidação (cache:"no-cache"); cache só como
+     reserva offline, com correspondência exata de URL — app.js?v=9 e
+     data/horror.json?v=9 nunca recebem a versão antiga do cache.
+     (Correção v9: até a v8 os dados eram stale-while-revalidate com
+     ignoreSearch e URL sem versão; na versão só-português isso prendeu
+     visitantes nos dados antigos após uma publicação, porque o
+     precache/revalidação batiam no cache HTTP do GitHub Pages
+     (max-age=600) e regravavam o JSON velho no cache novo. A completa
+     tinha o mesmo risco latente.)
+   - Ícones: stale-while-revalidate com correspondência exata.
+     data/autores.json?v=9 NÃO entra no precache (carregamento
+     preguiçoso da seção Autores); entra no cache ao ser buscado.
    - Áudio é streaming do Archive.org: nunca entra no cache.
-   Ao publicar uma versão nova, aumente a versão abaixo E o ?v= dos
-   assets no index.html. */
-const VERSAO = "audiolivros-v8";
-const SHELL = ["./", "index.html", "styles.css?v=8", "app.js?v=8",
-               "manifest.webmanifest?v=8", "icon.svg",
+   Ao publicar uma versão nova, aumente a versão abaixo, o ?v= dos
+   assets no index.html E o ?v= dos dados no app.js/precache. */
+const VERSAO = "audiolivros-v9";
+const SHELL = ["./", "index.html", "styles.css?v=9", "app.js?v=9",
+               "manifest.webmanifest?v=9", "icon.svg",
                "icons/icon-192.png", "icons/icon-512.png",
                "icons/icon-maskable-512.png",
-               "data/meta.json", "data/horror.json", "data/essencial.json",
-               "data/portugues-extra.json"];
+               "data/meta.json?v=9", "data/horror.json?v=9",
+               "data/essencial.json?v=9", "data/portugues-extra.json?v=9"];
 
 self.addEventListener("install", (ev) => {
   ev.waitUntil(
     caches.open(VERSAO)
-      // Item a item: um arquivo ainda não publicado (ex.: PNGs/essencial)
-      // não pode derrubar a instalação inteira do service worker.
-      .then((cache) => Promise.allSettled(SHELL.map((url) => cache.add(url))))
+      // Item a item: um arquivo ainda não publicado não pode derrubar a
+      // instalação inteira. cache:"reload": precache nunca aceita
+      // resposta do cache HTTP (era assim que dado antigo entrava no
+      // cache da versão nova).
+      .then((cache) => Promise.allSettled(SHELL.map((url) =>
+        cache.add(new Request(url, { cache: "reload" })))))
       .then(() => self.skipWaiting())
   );
 });
@@ -31,7 +40,11 @@ self.addEventListener("activate", (ev) => {
   ev.waitUntil(
     caches.keys()
       .then((chaves) => Promise.all(
-        chaves.filter((k) => k !== VERSAO).map((k) => caches.delete(k))))
+        // Só caches DESTA versão (audiolivros-vN): a origem é a mesma da
+        // versão só-português (audiolivros-pt-vN), que não pode ser
+        // apagada daqui — até a v8 este filtro apagava todos os outros.
+        chaves.filter((k) => /^audiolivros-v\d+$/.test(k) && k !== VERSAO)
+          .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -40,6 +53,9 @@ function ehCodigo(url, request) {
   return request.mode === "navigate" ||
     /\.(?:html|js|css|webmanifest)$/.test(url.pathname);
 }
+function ehDados(url) {
+  return /\/data\/[^/]+\.json$/.test(url.pathname);
+}
 
 self.addEventListener("fetch", (ev) => {
   const url = new URL(ev.request.url);
@@ -47,10 +63,11 @@ self.addEventListener("fetch", (ev) => {
   // Só o próprio site: API do LibriVox, capas e áudio vão direto à rede.
   if (url.origin !== self.location.origin) return;
 
-  if (ehCodigo(url, ev.request)) {
-    // Network-first: versão nova completa assim que houver rede.
+  if (ehCodigo(url, ev.request) || ehDados(url)) {
+    // Network-first com revalidação: versão nova completa assim que
+    // houver rede; correspondência exata no reserva offline.
     ev.respondWith(
-      fetch(ev.request)
+      fetch(ev.request.url, { cache: "no-cache" })
         .then((resp) => {
           if (resp.ok) {
             const copia = resp.clone();
@@ -60,8 +77,6 @@ self.addEventListener("fetch", (ev) => {
         })
         .catch(async () => {
           const cache = await caches.open(VERSAO);
-          // Correspondência exata (sem ignoreSearch): nunca serve código
-          // de outra versão no lugar do pedido.
           const exato = await cache.match(ev.request);
           if (exato) return exato;
           if (ev.request.mode === "navigate") {
@@ -74,10 +89,10 @@ self.addEventListener("fetch", (ev) => {
     return;
   }
 
-  // Dados/ícones: stale-while-revalidate.
+  // Ícones e demais estáticos: stale-while-revalidate, URL exata.
   ev.respondWith(
     caches.open(VERSAO).then(async (cache) => {
-      const emCache = await cache.match(ev.request, { ignoreSearch: true });
+      const emCache = await cache.match(ev.request);
       const daRede = fetch(ev.request)
         .then((resp) => { if (resp.ok) cache.put(ev.request, resp.clone()); return resp; })
         .catch(() => emCache);

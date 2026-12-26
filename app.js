@@ -1,5 +1,5 @@
 "use strict";
-/* Audiolivros v8 — layout app-first refeito do zero (Início com prateleiras,
+/* Audiolivros v9 — layout app-first refeito do zero (Início com prateleiras,
    Buscar, Horror, Autores, Favoritos+Continuar; sidebar no desktop).
    Dados/funções preservados da v5, incl. chaves de localStorage.
    Catálogo completo do LibriVox (índice local em data/*.json).
@@ -109,7 +109,7 @@ async function buscarJSON(url) {
 async function carregarHorror() {
   horrorEstado = "carregando";
   try {
-    horrorMeta = await buscarJSON("data/horror.json");
+    horrorMeta = await buscarJSON("data/horror.json?v=9");
     horrorIds = new Set(horrorMeta.ids || []);
     horrorEstado = horrorIds.size ? "ok" : "erro";
   } catch {
@@ -157,10 +157,10 @@ async function carregarCatalogo() {
   const status = $("#status");
   try {
     const [metaRes, horrorOk, essencialRes, extraRes] = await Promise.allSettled([
-      buscarJSON("data/meta.json"),
+      buscarJSON("data/meta.json?v=9"),
       carregarHorror(),
-      buscarJSON("data/essencial.json"),
-      buscarJSON("data/portugues-extra.json"),
+      buscarJSON("data/essencial.json?v=9"),
+      buscarJSON("data/portugues-extra.json?v=9"),
     ]);
     const extra = extraRes.status === "fulfilled" ? extraRes.value : null;
     if (extra) extraMeta = extra.meta || null;
@@ -205,7 +205,7 @@ async function carregarCompletoEmSegundoPlano(chunks, aguardarRender = false) {
   atualizar();
   await Promise.all(chunks.map(async (nome) => {
     try {
-      mesclarLivros(listaDeLivros(await buscarJSON("data/" + nome)) || []);
+      mesclarLivros(listaDeLivros(await buscarJSON("data/" + nome + "?v=9")) || []);
     } catch { falhas++; }
     feitos++;
     atualizar();
@@ -307,7 +307,7 @@ function aplicarFiltros(opcoes = {}) {
           // Garante os livros da prateleira mesmo se o essencial tiver falhado.
           const faltando = [...horrorIds].some((id) => !idsCarregados.has(id));
           if (faltando && estadoCompleto !== "completo") {
-            try { mesclarLivros(listaDeLivros(await buscarJSON("data/essencial.json")) || []); } catch {}
+            try { mesclarLivros(listaDeLivros(await buscarJSON("data/essencial.json?v=9")) || []); } catch {}
           }
           montarAutoresHorror();
           atualizarContagens();
@@ -908,7 +908,7 @@ function garantirAutores() {
   if (autoresEstado === "ok") return Promise.resolve(true);
   if (autoresPromise) return autoresPromise;
   autoresEstado = "carregando";
-  autoresPromise = buscarJSON("data/autores.json")
+  autoresPromise = buscarJSON("data/autores.json?v=9")
     .then((dados) => {
       autoresDados = normalizarAutores(dados);
       autoresEstado = autoresDados.lista.length ? "ok" : "erro";

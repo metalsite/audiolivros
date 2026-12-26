@@ -155,10 +155,12 @@ foram preservados da v5 — progresso e favoritos de quem já usa continuam.
   instrução curta e discreta no rodapé (menu do navegador → Instalar /
   Adicionar à tela inicial).
 - **Sem mistura de versões (bug corrigido)**: `index.html` referencia
-  `app.js?v=8`, `styles.css?v=8` e `manifest.webmanifest?v=8`, e o service
-  worker v8 (`audiolivros-v8`, precache inclui `data/portugues-extra.json`) usa **network-first para HTML/JS/CSS**
-  (cache só como reserva offline, com correspondência exata de URL) e
-  stale-while-revalidate para os dados do catálogo. Quem tinha o SW antigo
+  `app.js?v=9`, `styles.css?v=9` e `manifest.webmanifest?v=9`, e o service
+  worker v9 (`audiolivros-v9`, precache inclui `data/portugues-extra.json?v=9`) usa **network-first com revalidação para HTML/JS/CSS e para os dados**
+  (`data/*.json?v=9`, cache só como reserva offline, correspondência exata
+  de URL, precache com `cache: "reload"`; ícones em stale-while-revalidate).
+  Até a v8 os dados eram SWR sem versão na URL — risco latente que prendeu
+  a versão só-português nos dados antigos após publicar os 300. Quem tinha o SW antigo
   (que servia HTML novo com JS velho — prateleira de horror sem contagem,
   filtro quebrado e status "undefined") cai na versão nova completa:
   um guard inline no `index.html` (que roda mesmo se o JS velho for
@@ -171,13 +173,13 @@ foram preservados da v5 — progresso e favoritos de quem já usa continuam.
   Defesa extra no código: rótulo de status com fallback (nunca
   "undefined") e, se os ids de horror não carregarem, a prateleira mostra
   estado honesto de erro com botão "Tentar de novo" — nunca o catálogo
-  inteiro disfarçado de horror. **Ao publicar versão nova, aumente o `?v=`
-  no `index.html` e a `VERSAO` no `sw.js` juntos.**
+  inteiro disfarçado de horror. **Ao publicar versão nova, aumente o `?v=` no `index.html`, o `?v=` dos
+  dados no `app.js`/precache e a `VERSAO` no `sw.js` juntos.**
 - **App Android (APK)**: o mesmo app empacotado para Android fica em
   `~/workspace/your_files/audiolivros/Audiolivros.apk` (projeto em
   `~/workspace/audiolivros-android/`, versão **1.4** com o
   layout v6 + português ampliado (300); o botão de download do site aponta para `Audiolivros.apk` na
-  raiz (download direto pelo Chrome) e fica oculto dentro do próprio app. As URLs com `?v=8` funcionam dentro
+  raiz (download direto pelo Chrome) e fica oculto dentro do próprio app. As URLs com `?v=9` (assets e dados) funcionam dentro
   do WebView: tanto o `WebViewAssetLoader`
   (`https://appassets.androidplatform.net/assets/…`) quanto `file:///android_asset/…`
   resolvem o arquivo pelo caminho e ignoram a query string. O áudio é

@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Audiolivros">
-<link rel="manifest" href="manifest.webmanifest?v=8">
+<link rel="manifest" href="manifest.webmanifest?v=9">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -254,8 +254,12 @@
       if (!tinhaControlador) return;
       var agora = Date.now(), ultimo = 0;
       try { ultimo = Number(sessionStorage.getItem("audiolivros:sw-recarregou") || 0); } catch (e) {}
-      if (agora - ultimo < 60000) return;
-      try { sessionStorage.setItem("audiolivros:sw-recarregou", String(agora)); } catch (e) {}
+      // Anti-loop sem prender ninguém na versão velha: se já recarregou
+      // há pouco (ex.: duas publicações seguidas), agenda o recarregamento
+      // para quando a trava expirar em vez de desistir dele.
+      var espera = 60000 - (agora - ultimo);
+      try { sessionStorage.setItem("audiolivros:sw-recarregou", String(agora + Math.max(espera, 0))); } catch (e) {}
+      if (espera > 0) { setTimeout(function () { window.location.reload(); }, espera); return; }
       window.location.reload();
     });
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
@@ -264,6 +268,6 @@
   } catch (e) {}
 })();
 </script>
-<script src="app.js?v=8" defer></script>
+<script src="app.js?v=9" defer></script>
 </body>
 </html>
