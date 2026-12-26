@@ -1,0 +1,830 @@
+{
+ "meta": {
+  "fonte": "Audiolivros em português de fontes livres fora do LibriVox (Imprensa Nacional/INCM e Internet Archive CC), auditados em 26/12/2026 — ver AUDITORIA-PORTUGUES.md",
+  "atualizado_em": "2026-12-26T02:05:31Z",
+  "total": 14,
+  "campos": "i,t,a,l,d,s,n,c como no catálogo; r=ordem de incorporação; x=fonte/licença/narrador/capítulos embutidos"
+ },
+ "livros": [
+  {
+   "i": "ext-incm-vinte-horas-de-liteira",
+   "t": "Vinte Horas de Liteira",
+   "a": "Camilo Castelo Branco",
+   "l": "Portuguese",
+   "d": "5:45:18",
+   "s": 20718,
+   "n": 1,
+   "c": "",
+   "r": 100001,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "Mia Tomé",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Vinte Horas de Liteira (integral)",
+      "u": "https://files.incm.pt/imprensanacional/audiolivros/vinte_horas_de_liteira.mp3",
+      "s": 20718
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-incm-memorias-dum-doido",
+   "t": "Memórias Dum Doido",
+   "a": "António Pedro Lopes de Mendonça",
+   "l": "Portuguese",
+   "d": "4:23:28",
+   "s": 15808,
+   "n": 1,
+   "c": "",
+   "r": 100002,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "Maria João Pinho",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Memórias Dum Doido (integral)",
+      "u": "https://files.incm.pt/imprensanacional/audiolivros/obra-memoria-de-um-doido.mp3",
+      "s": 15808
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-incm-as-pupilas-do-senhor-reitor",
+   "t": "As Pupilas do Senhor Reitor",
+   "a": "Júlio Dinis",
+   "l": "Portuguese",
+   "d": "12:14:58",
+   "s": 44098,
+   "n": 3,
+   "c": "",
+   "r": 100003,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "Bernardo Mendonça",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Parte I (Cap. 1 a Cap. 17)",
+      "u": "https://files.incm.pt/imprensanacional/audiolivros/as_pupilas_do_senhor_reitor-parte_1.mp3",
+      "s": 14560
+     },
+     {
+      "t": "Parte II (Cap. 18 a Cap. 31)",
+      "u": "https://files.incm.pt/imprensanacional/audiolivros/as_pupilas_do_senhor_reitor-parte_2.mp3",
+      "s": 14387
+     },
+     {
+      "t": "Parte III (Cap. 32 a Cap. 42)",
+      "u": "https://files.incm.pt/imprensanacional/audiolivros/as_pupilas_do_senhor_reitor-parte_3.mp3",
+      "s": 15151
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-incm-poesia-sa-de-miranda",
+   "t": "Poesia Portuguesa de Francisco de Sá de Miranda",
+   "a": "Francisco de Sá de Miranda",
+   "l": "Portuguese",
+   "d": "3:37:37",
+   "s": 13057,
+   "n": 1,
+   "c": "",
+   "r": 100004,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "Filipa Leal",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Poesia Portuguesa de Francisco de Sá de Miranda (integral)",
+      "u": "https://files.incm.pt/imprensanacional/audiolivros/franscisco_sa_de_miranda.mp3",
+      "s": 13057
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-incm-canticos-do-realismo-cesario-verde",
+   "t": "Cânticos do Realismo. O Livro de Cesário Verde",
+   "a": "Cesário Verde",
+   "l": "Portuguese",
+   "d": "2:29:49",
+   "s": 8989,
+   "n": 1,
+   "c": "",
+   "r": 100005,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "Rita Durão",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Cânticos do Realismo. O Livro de Cesário Verde (integral)",
+      "u": "https://files.incm.pt/imprensanacional/audiolivros/canticos_do_realismo.mp3",
+      "s": 8989
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-incm-clepsidra",
+   "t": "Clepsidra",
+   "a": "Camilo Pessanha",
+   "l": "Portuguese",
+   "d": "0:48:05",
+   "s": 2885,
+   "n": 1,
+   "c": "https://archive.org/download/clepsidra_pedro_lamares/cover.jpg",
+   "r": 100006,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "Pedro Lamares",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Clepsidra (integral)",
+      "u": "https://files.incm.pt/imprensanacional/audiolivros/clepsidra_pedro_lamares.mp3",
+      "s": 2885
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-incm-mensagem",
+   "t": "Mensagem",
+   "a": "Fernando Pessoa",
+   "l": "Portuguese",
+   "d": "0:33:31",
+   "s": 2011,
+   "n": 1,
+   "c": "https://archive.org/download/mensagemdefernandopessoaporluisafidalgo/audiolivros-mensagem-fernando-pessoa-fundo.jpg",
+   "r": 100007,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "Luísa Fidalgo",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Mensagem (integral)",
+      "u": "https://anchor.fm/s/83c3e924/podcast/play/47639741/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2022-1-14%2F1a21ae4d-d13a-508c-dbe4-68682c973b9d.mp3",
+      "s": 2011
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-incm-amor-de-perdicao",
+   "t": "Amor de Perdição",
+   "a": "Camilo Castelo Branco",
+   "l": "Portuguese",
+   "d": "5:11:24",
+   "s": 18684,
+   "n": 1,
+   "c": "https://archive.org/download/amor-de-perdicao-de-camilo-castelo-branco-por-antonio-fonseca/AmorDePerdicao-e1622798433420_thumb.jpg",
+   "r": 100008,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "António Fonseca",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Amor de Perdição (integral)",
+      "u": "https://archive.org/download/amor-de-perdicao-de-camilo-castelo-branco-por-antonio-fonseca/cde4ec95-4038-ed55-e44b-0b4b123c9f48.mp3",
+      "s": 18684
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-incm-o-mandarim",
+   "t": "O Mandarim",
+   "a": "José Maria de Eça de Queirós",
+   "l": "Portuguese",
+   "d": "4:24:54",
+   "s": 15894,
+   "n": 1,
+   "c": "https://archive.org/download/o-mandarim-de-eca-de-queiros-por-liliana-leite/Audiolivro_O-Mandarim_Capa-min_thumb.jpg",
+   "r": 100009,
+   "x": {
+    "fonte": "Imprensa Nacional (INCM)",
+    "licenca": "Distribuição gratuita declarada pela Imprensa Nacional (editora pública INCM); texto em domínio público. Sem licença CC da gravação — ouvir por streaming com crédito à Imprensa Nacional.",
+    "url_fonte": "https://imprensanacional.pt/digitais/audiolivros/",
+    "narrador": "Liliana Leite",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "O Mandarim (integral)",
+      "u": "https://archive.org/download/o-mandarim-de-eca-de-queiros-por-liliana-leite/8fc65d31-5adb-d448-17de-0d3515a73dbc.mp3",
+      "s": 15894
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-ia-prosodia-musical",
+   "t": "Prosódia Musical, Jogos Etc",
+   "a": "Henrique Iwao",
+   "l": "Portuguese",
+   "d": "1:18:10",
+   "s": 4690,
+   "n": 39,
+   "c": "",
+   "r": 100010,
+   "x": {
+    "fonte": "Internet Archive (autor/UFMG)",
+    "licenca": "CC BY-NC-SA 4.0",
+    "url_fonte": "https://archive.org/details/audiolivro_prosodia_musical",
+    "narrador": "Henrique Iwao (declamação do autor)",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "01 Abertura",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/01%20Abertura.mp3",
+      "s": 46
+     },
+     {
+      "t": "02 Apresentação",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/02%20Apresentac%CC%A7a%CC%83o.mp3",
+      "s": 55
+     },
+     {
+      "t": "03 Propostas",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/03%20Propostas.mp3",
+      "s": 58
+     },
+     {
+      "t": "04 Incógnitas",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/04%20Inco%CC%81gnitas.mp3",
+      "s": 109
+     },
+     {
+      "t": "05 Número1",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/05%20Nu%CC%81mero1.mp3",
+      "s": 19
+     },
+     {
+      "t": "06 Der Einundzwanzigste März",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/06%20Der%20Einundzwanzigste%20Ma%CC%88rz.mp3",
+      "s": 64
+     },
+     {
+      "t": "07 Tacet 5'37",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/07%20Tacet%205%2737.mp3",
+      "s": 55
+     },
+     {
+      "t": "08 Azpas1",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/08%20Azpas1.mp3",
+      "s": 294
+     },
+     {
+      "t": "09 Azpas2",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/09%20Azpas2.mp3",
+      "s": 46
+     },
+     {
+      "t": "10 Azpas3",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/10%20Azpas3.mp3",
+      "s": 38
+     },
+     {
+      "t": "11 Suprematismo em 5 partes",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/11%20Suprematismo%20em%205%20partes.mp3",
+      "s": 128
+     },
+     {
+      "t": "12 Suprematismo em n partes",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/12%20Suprematismo%20em%20n%20partes.mp3",
+      "s": 176
+     },
+     {
+      "t": "13 O olhar sobre o olhar que olha",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/13%20O%20olhar%20sobre%20o%20olhar%20que%20olha.mp3",
+      "s": 62
+     },
+     {
+      "t": "14 He who acts, defeats his own purpose",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/14%20He%20who%20acts%2C%20defeats%20his%20own%20purpose.mp3",
+      "s": 246
+     },
+     {
+      "t": "15 Aquecimento 1   Trocas",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/15%20Aquecimento%201%20-%20Trocas.mp3",
+      "s": 104
+     },
+     {
+      "t": "16 Aquecimento 2   Abrindo os ouvidos",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/16%20Aquecimento%202%20-%20Abrindo%20os%20ouvidos.mp3",
+      "s": 95
+     },
+     {
+      "t": "17 Aquecimento 3   Notas e andamentos",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/17%20Aquecimento%203%20-%20Notas%20e%20andamentos.mp3",
+      "s": 239
+     },
+     {
+      "t": "18 Telefone sem fio",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/18%20Telefone%20sem%20fio.mp3",
+      "s": 246
+     },
+     {
+      "t": "19 O homem com o dedo no nariz",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/19%20O%20homem%20com%20o%20dedo%20no%20nariz.mp3",
+      "s": 134
+     },
+     {
+      "t": "20 Uma ou duas regras",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/20%20Uma%20ou%20duas%20regras.mp3",
+      "s": 172
+     },
+     {
+      "t": "21 Calvinball",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/21%20Calvinball.mp3",
+      "s": 48
+     },
+     {
+      "t": "22 Zip zapatismo",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/22%20Zip-zapatismo.mp3",
+      "s": 208
+     },
+     {
+      "t": "23 Trata se claramente de um caso",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/23%20Trata-se%20claramente%20de%20um%20caso.mp3",
+      "s": 149
+     },
+     {
+      "t": "24 Cartas 2010",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/24%20Cartas%202010.mp3",
+      "s": 611
+     },
+     {
+      "t": "25 Posfácio",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/25%20Posfa%CC%81cio.mp3",
+      "s": 234
+     },
+     {
+      "t": "26 Breves comentários sobre as peças",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/26%20Breves%20comenta%CC%81rios%20sobre%20as%20pec%CC%A7as.mp3",
+      "s": 259
+     },
+     {
+      "t": "27 Biografia",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/27%20Biografia.mp3",
+      "s": 127
+     },
+     {
+      "t": "28 Apêndice   TCCTME apresentação",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/28%20Ape%CC%82ndice%20-%20TCCTME%20apresentac%CC%A7a%CC%83o.mp3",
+      "s": 74
+     },
+     {
+      "t": "29 Apêndice   Coluna 01",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/29%20Ape%CC%82ndice%20-%20Coluna%2001.mp3",
+      "s": 65
+     },
+     {
+      "t": "30 Apêndice   Coluna 02",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/30%20Ape%CC%82ndice%20-%20Coluna%2002.mp3",
+      "s": 13
+     },
+     {
+      "t": "31 Apêndice   Coluna 03",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/31%20Ape%CC%82ndice%20-%20Coluna%2003.mp3",
+      "s": 41
+     },
+     {
+      "t": "32 Apêndice   Coluna 04",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/32%20Ape%CC%82ndice%20-%20Coluna%2004.mp3",
+      "s": 86
+     },
+     {
+      "t": "33 Apêndice   Coluna 05",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/33%20Ape%CC%82ndice%20-%20Coluna%2005.mp3",
+      "s": 19
+     },
+     {
+      "t": "34 Apêndice   Coluna 06",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/34%20Ape%CC%82ndice%20-%20Coluna%2006.mp3",
+      "s": 125
+     },
+     {
+      "t": "35 Apêndice   Coluna 07",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/35%20Ape%CC%82ndice%20-%20Coluna%2007.mp3",
+      "s": 11
+     },
+     {
+      "t": "36 Apêndice   Coluna 08",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/36%20Ape%CC%82ndice%20-%20Coluna%2008.mp3",
+      "s": 36
+     },
+     {
+      "t": "37 Apêndice   Coluna 09",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/37%20Ape%CC%82ndice%20-%20Coluna%2009.mp3",
+      "s": 57
+     },
+     {
+      "t": "38 Apêndice   Coluna 10",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/38%20Ape%CC%82ndice%20-%20Coluna%2010.mp3",
+      "s": 15
+     },
+     {
+      "t": "39 Apêndice   Coluna 11",
+      "u": "https://archive.org/download/audiolivro_prosodia_musical/39%20Ape%CC%82ndice%20-%20Coluna%2011.mp3",
+      "s": 127
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-ia-as-24-horas-de-anna-beatriz",
+   "t": "As 24 Horas de Anna Beatriz",
+   "a": "Maxwell dos Santos",
+   "l": "Portuguese",
+   "d": "1:10:33",
+   "s": 4233,
+   "n": 1,
+   "c": "",
+   "r": 100011,
+   "x": {
+    "fonte": "Internet Archive (autor)",
+    "licenca": "CC BY-NC-ND 4.0",
+    "url_fonte": "https://archive.org/details/as24horasdeannabeatrizaudiolivro",
+    "narrador": "Therla Duarte",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "As 24 Horas de Anna Beatriz (integral)",
+      "u": "https://archive.org/download/as24horasdeannabeatrizaudiolivro/As%2024%20horas%20de%20Anna%20Beatriz%20-%20Audiolivro.mp3",
+      "s": 4233
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-ia-escrevinhando-5",
+   "t": "Escrevinhando 5 - Audiolivro (2018/2019)",
+   "a": "Centro Escolar de Santiago e APEE Santiago",
+   "l": "Portuguese",
+   "d": "0:51:25",
+   "s": 3085,
+   "n": 14,
+   "c": "",
+   "r": 100012,
+   "x": {
+    "fonte": "Internet Archive (escola)",
+    "licenca": "CC BY-NC-SA 4.0",
+    "url_fonte": "https://archive.org/details/escrevinhando5",
+    "narrador": "",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "0 Escrevinhando 5   INTRO",
+      "u": "https://archive.org/download/escrevinhando5/0%20Escrevinhando%205%20-%20INTRO.mp3",
+      "s": 33
+     },
+     {
+      "t": "1 Escrevinhando   JI Grupo1   Avô Zé Tubaraão e o seu Netoo João",
+      "u": "https://archive.org/download/escrevinhando5/1%20Escrevinhando%20-%20JI-Grupo1%20-%20Avo%CC%82%20Ze%CC%81%20Tubaraa%CC%83o%20e%20o%20seu%20Netoo%20Joa%CC%83o.mp3",
+      "s": 190
+     },
+     {
+      "t": "2 Escrevinhando   JI Grupo2   História do Mar",
+      "u": "https://archive.org/download/escrevinhando5/2%20Escrevinhando%20-%20JI-Grupo2%20-%20Histo%CC%81ria%20do%20Mar.mp3",
+      "s": 127
+     },
+     {
+      "t": "3 Escrevinhando   JI Grupo3   Um Beijinho Especial",
+      "u": "https://archive.org/download/escrevinhando5/3%20Escrevinhando%20-%20JI-Grupo3%20-%20Um%20Beijinho%20Especial.mp3",
+      "s": 198
+     },
+     {
+      "t": "4 Escrevinhando   JI Grupo4   A Beleza dos Mares",
+      "u": "https://archive.org/download/escrevinhando5/4%20Escrevinhando%20-%20JI-Grupo4%20-%20A%20Beleza%20dos%20Mares.mp3",
+      "s": 268
+     },
+     {
+      "t": "5 Escrevinhando   1A   Metamorfoses",
+      "u": "https://archive.org/download/escrevinhando5/5%20Escrevinhando%20-%201A%20-%20Metamorfoses.mp3",
+      "s": 83
+     },
+     {
+      "t": "6 Escrevinhando   1B   Os Sentimentos",
+      "u": "https://archive.org/download/escrevinhando5/6%20Escrevinhando%20-%201B%20-%20Os%20Sentimentos.mp3",
+      "s": 112
+     },
+     {
+      "t": "7 Escrevinhando   2A   Um Piquenique Agradável",
+      "u": "https://archive.org/download/escrevinhando5/7%20Escrevinhando%20-%202A%20-%20Um%20Piquenique%20Agrada%CC%81vel.mp3",
+      "s": 263
+     },
+     {
+      "t": "8 Escrevinhando   2B   O Coelho que Sonhava Sapatear",
+      "u": "https://archive.org/download/escrevinhando5/8%20Escrevinhando%20-%202B%20-%20O%20Coelho%20que%20Sonhava%20Sapatear.mp3",
+      "s": 361
+     },
+     {
+      "t": "9 Escrevinhando   3A   O Diário de Um Pudim Famoso   O Cão e o Menino   Uma Aventura no Monte   O Coelhote sem Rabote",
+      "u": "https://archive.org/download/escrevinhando5/9%20Escrevinhando%20-%203A%20-%20O%20Dia%CC%81rio%20de%20Um%20Pudim%20Famoso%20-%20O%20Ca%CC%83o%20e%20o%20Menino%20-%20Uma%20Aventura%20no%20Monte%20-%20O%20Coelhote%20sem%20Rabote.mp3",
+      "s": 605
+     },
+     {
+      "t": "10 Escrevinhando   3B   Alice e o Jardim",
+      "u": "https://archive.org/download/escrevinhando5/10%20Escrevinhando%20-%203B%20-%20Alice%20e%20o%20Jardim.mp3",
+      "s": 101
+     },
+     {
+      "t": "11 Escrevinhando   4A   Homem Lunar   Poema Colectivo",
+      "u": "https://archive.org/download/escrevinhando5/11%20Escrevinhando%20-%204A%20-%20Homem%20Lunar%20-%20Poema%20Colectivo.mp3",
+      "s": 236
+     },
+     {
+      "t": "12 Escrevinhando   4B   O Planeta dos Robôs",
+      "u": "https://archive.org/download/escrevinhando5/12%20Escrevinhando%20-%204B%20-%20O%20Planeta%20dos%20Robo%CC%82s.mp3",
+      "s": 192
+     },
+     {
+      "t": "13 Escrevinhando   4C   Os Viajantes do Portal II",
+      "u": "https://archive.org/download/escrevinhando5/13%20Escrevinhando%20-%204C%20-%20Os%20Viajantes%20do%20Portal%20II.mp3",
+      "s": 316
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-ia-escrevinhando-6",
+   "t": "Escrevinhando 6 - Audiolivro (2019/2020)",
+   "a": "Centro Escolar de Santiago e APEE Santiago",
+   "l": "Portuguese",
+   "d": "1:23:32",
+   "s": 5012,
+   "n": 14,
+   "c": "",
+   "r": 100013,
+   "x": {
+    "fonte": "Internet Archive (escola)",
+    "licenca": "CC BY-NC 4.0",
+    "url_fonte": "https://archive.org/details/escrevinhando-6",
+    "narrador": "",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "Escrevinhando 6   0 G1   Se eu visse o corona virus",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%200_G1%20-%20Se%20eu%20visse%20o%20corona%20virus.mp3",
+      "s": 192
+     },
+     {
+      "t": "Escrevinhando 6   0 G2   O corona virus aos olhos das crianças",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%200_G2%20-%20O%20corona%20virus%20aos%20olhos%20das%20crianc%CC%A7as.mp3",
+      "s": 533
+     },
+     {
+      "t": "Escrevinhando 6   0 G3   O arco iris que nos une",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%200_G3%20-%20O%20arco-iris%20que%20nos%20une.mp3",
+      "s": 246
+     },
+     {
+      "t": "Escrevinhando 6   0 G4   Temos uma escola em casa",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%200_G4%20-%20Temos%20uma%20escola%20em%20casa.mp3",
+      "s": 294
+     },
+     {
+      "t": "Escrevinhando 6   1A   Vamos brincar como abc",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%201A%20-%20Vamos%20brincar%20como%20abc.mp3",
+      "s": 122
+     },
+     {
+      "t": "Escrevinhando 6   1B   Este tempo em casa por causa do covid19",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%201B%20-%20Este%20tempo%20em%20casa%20por%20causa%20do%20covid19.mp3",
+      "s": 175
+     },
+     {
+      "t": "Escrevinhando 6   2A   O pardal e a menina Anita",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%202A%20-%20O%20pardal%20e%20a%20menina%20Anita.mp3",
+      "s": 127
+     },
+     {
+      "t": "Escrevinhando 6   2B   Vamos brincar e com os nomes próprios rimar",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%202B%20-%20Vamos%20brincar%20e%20com%20os%20nomes%20pro%CC%81prios%20rimar.mp3",
+      "s": 245
+     },
+     {
+      "t": "Escrevinhando 6   3A   Saudades da escola",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%203A%20-%20Saudades%20da%20escola.mp3",
+      "s": 1031
+     },
+     {
+      "t": "Escrevinhando 6   3B   O verdadeiro guardião da Terra",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%203B%20-%20O%20verdadeiro%20guardia%CC%83o%20da%20Terra.mp3",
+      "s": 763
+     },
+     {
+      "t": "Escrevinhando 6   4A   Cinderella Big Foot   Cinderela dos Pés Grandes   Texto da turma",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%204A%20-%20Cinderella%20Big%20Foot%20-%20Cinderela%20dos%20Pe%CC%81s%20Grandes%20-%20Texto%20da%20turma.mp3",
+      "s": 862
+     },
+     {
+      "t": "Escrevinhando 6   4B   The King that saved the world   O Rei que salvou o mundo",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%204B%20-%20The%20King%20that%20saved%20the%20world%20-%20O%20Rei%20que%20salvou%20o%20mundo.mp3",
+      "s": 362
+     },
+     {
+      "t": "Escrevinhando 6    Intro",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%20__Intro.mp3",
+      "s": 30
+     },
+     {
+      "t": "Escrevinhando 6    Intro",
+      "u": "https://archive.org/download/escrevinhando-6/Escrevinhando%206%20-%20_Intro.mp3",
+      "s": 30
+     }
+    ]
+   }
+  },
+  {
+   "i": "ext-ia-escrevinhando-9",
+   "t": "Escrevinhando 9 - Audiolivro (2022/2023)",
+   "a": "Centro Escolar de Santiago e APEE Santiago",
+   "l": "Portuguese",
+   "d": "1:03:52",
+   "s": 3832,
+   "n": 29,
+   "c": "",
+   "r": 100014,
+   "x": {
+    "fonte": "Internet Archive (escola)",
+    "licenca": "CC BY-NC-ND 4.0",
+    "url_fonte": "https://archive.org/details/escrevinhando-9",
+    "narrador": "",
+    "descricao": "",
+    "capitulos": [
+     {
+      "t": "ESCREVINHANDO   0 INTRODUCAO",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%200_INTRODUCAO.mp3",
+      "s": 35
+     },
+     {
+      "t": "ESCREVINHANDO   1A   Primavera",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%201A%20-%20Primavera.mp3",
+      "s": 48
+     },
+     {
+      "t": "ESCREVINHANDO   1B   Primavera",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%201B%20-%20Primavera.mp3",
+      "s": 64
+     },
+     {
+      "t": "ESCREVINHANDO   2A   Girafa",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%202A%20-%20Girafa.mp3",
+      "s": 95
+     },
+     {
+      "t": "ESCREVINHANDO   2B   Surpresa da arvore",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%202B%20-%20Surpresa%20da%20arvore.mp3",
+      "s": 100
+     },
+     {
+      "t": "ESCREVINHANDO   3A   Fabrica de Palavras",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%203A%20-%20Fabrica%20de%20Palavras.mp3",
+      "s": 152
+     },
+     {
+      "t": "ESCREVINHANDO   3A Cinema   12",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%203A%20Cinema%20-%2012.mp3",
+      "s": 79
+     },
+     {
+      "t": "ESCREVINHANDO   3B   Escrevinhando",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%203B%20-%20Escrevinhando.mp3",
+      "s": 147
+     },
+     {
+      "t": "ESCREVINHANDO   4A   Finalistas",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%204A%20-%20Finalistas.mp3",
+      "s": 149
+     },
+     {
+      "t": "ESCREVINHANDO   4B   Escolas",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%204B%20-%20Escolas.mp3",
+      "s": 79
+     },
+     {
+      "t": "ESCREVINHANDO   4B   Planetas",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%204B%20-%20Planetas.mp3",
+      "s": 95
+     },
+     {
+      "t": "ESCREVINHANDO   Emocionarte",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20Emocionarte.mp3",
+      "s": 855
+     },
+     {
+      "t": "ESCREVINHANDO   G1   TEXTO",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20G1%20-%20TEXTO.mp3",
+      "s": 215
+     },
+     {
+      "t": "ESCREVINHANDO   G2   Amor e",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20G2%20-%20Amor%20e.mp3",
+      "s": 109
+     },
+     {
+      "t": "ESCREVINHANDO   G3   Aveiro Adivinhas",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20G3%20-%20Aveiro%20Adivinhas.mp3",
+      "s": 197
+     },
+     {
+      "t": "ESCREVINHANDO   G4   Animais da Ria",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20G4%20-%20Animais%20da%20Ria.mp3",
+      "s": 213
+     },
+     {
+      "t": "ESCREVINHANDO   INTRO",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20INTRO.mp3",
+      "s": 35
+     },
+     {
+      "t": "ESCREVINHANDO   T1A   Primavera",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T1A%20-%20Primavera.mp3",
+      "s": 48
+     },
+     {
+      "t": "ESCREVINHANDO   T1A Pai",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T1A%20Pai.mp3",
+      "s": 43
+     },
+     {
+      "t": "ESCREVINHANDO   T1B   Primavera",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T1B%20-%20Primavera.mp3",
+      "s": 64
+     },
+     {
+      "t": "ESCREVINHANDO   T2A   Girafa",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T2A%20-%20Girafa.mp3",
+      "s": 95
+     },
+     {
+      "t": "ESCREVINHANDO   T2B   Surpresa da arvore",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T2B%20-%20Surpresa%20da%20arvore.mp3",
+      "s": 100
+     },
+     {
+      "t": "ESCREVINHANDO   T3A   Fabrica de Palavras",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T3A%20-%20Fabrica%20de%20Palavras.mp3",
+      "s": 152
+     },
+     {
+      "t": "ESCREVINHANDO   T3A Cinema   12",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T3A%20Cinema%20-%2012.mp3",
+      "s": 79
+     },
+     {
+      "t": "ESCREVINHANDO   T3B   Escrevinhando",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T3B%20-%20Escrevinhando.mp3",
+      "s": 147
+     },
+     {
+      "t": "ESCREVINHANDO   T4A   Finalistas",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T4A%20-%20Finalistas.mp3",
+      "s": 149
+     },
+     {
+      "t": "ESCREVINHANDO   T4B   Escolas",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T4B%20-%20Escolas.mp3",
+      "s": 79
+     },
+     {
+      "t": "ESCREVINHANDO   T4B   Planetas",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20T4B%20-%20Planetas.mp3",
+      "s": 95
+     },
+     {
+      "t": "ESCREVINHANDO   Um abraco",
+      "u": "https://archive.org/download/escrevinhando-9/ESCREVINHANDO%20-%20Um%20abraco.mp3",
+      "s": 114
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -30,6 +30,16 @@ foram preservados da v5 — progresso e favoritos de quem já usa continuam.
 - Fonte: API oficial do LibriVox — https://librivox.org/api/feed/audiobooks (docs: https://librivox.org/api/info)
 - Coleta completa em **25/12/2026**: **22.599 audiolivros** em **49 idiomas**, incluindo **112 em português**
   (ex.: 16 de Machado de Assis, Camões, Padre Antônio Vieira, Euclides da Cunha).
+- **Português ampliado em 26/12/2026 (auditoria de fontes livres)**: +14 títulos
+  em português fora do LibriVox (9 da Imprensa Nacional/INCM, distribuição
+  gratuita declarada; 5 do Internet Archive com licença CC) em
+  `data/portugues-extra.json` (capítulos embutidos, fonte/licença na ficha de
+  cada livro; ids `ext-…`). **Total: 22.613 títulos, 126 em português**,
+  horror 863, autores-pessoa 7.150 (54 com livro em português). Critérios,
+  aceitos, recusados e oportunidade futura (IFC Fraiburgo CC BY-SA) em
+  `AUDITORIA-PORTUGUES.md`; recoletar com `tools/collect_portugues_extra.py`
+  + `tools/collect_autores.py`. Não existe narração pronta dos 22.599 em
+  português — o ganho real e limpo é este.
 - Índice enxuto em `data/catalog-0.json` … `data/catalog-11.json` + `data/meta.json`
   (total, contagens por idioma, data e fonte). Campos: `i`=id, `t`=título, `a`=autores,
   `l`=idioma, `d`=duração, `s`=segundos, `n`=capítulos, `c`=capa (thumbnail).
@@ -40,7 +50,7 @@ foram preservados da v5 — progresso e favoritos de quem já usa continuam.
 
 ## Funcionalidades
 
-- Abertura no **Início** (prateleiras), com Em português (112) e todos os idiomas (22.599) a um toque.
+- Abertura no **Início** (prateleiras), com Em português (126) e todos os idiomas (22.613) a um toque.
 - Prateleira **"Horror e terror cósmico" (863 títulos)**: gêneros oficiais do
   LibriVox *Horror & Supernatural Fiction* (530) + *Gothic Fiction* (87), unidos
   à obra de 45 autores internacionais de horror/terror cósmico/weird no catálogo
@@ -105,9 +115,9 @@ foram preservados da v5 — progresso e favoritos de quem já usa continuam.
 ## Versão mobile (celular) e app Android
 
 - **Carregamento em etapas**: o app busca primeiro `data/meta.json`,
-  `data/horror.json` e `data/essencial.json` (união dos 112 em português com
+  `data/horror.json` e `data/essencial.json` (união dos 112 em português do LibriVox com
   os 863 de horror, mesmos campos `i,t,a,l,d,s,n,c`) e já mostra
-  o **Início** (prateleiras de português/horror) com as contagens reais (22.599 / 112 / 863). Os 12 chunks
+  o **Início** (prateleiras de português/horror) com as contagens reais (22.613 / 126 / 863; o extra PT entra na etapa 1 junto). Os 12 chunks
   completos chegam em segundo plano com indicador visível
   ("Carregando catálogo completo… X/12") e são mesclados sem duplicar por
   id; busca/filtros antes de completar operam no subconjunto carregado (o
@@ -139,8 +149,8 @@ foram preservados da v5 — progresso e favoritos de quem já usa continuam.
   instrução curta e discreta no rodapé (menu do navegador → Instalar /
   Adicionar à tela inicial).
 - **Sem mistura de versões (bug corrigido)**: `index.html` referencia
-  `app.js?v=6`, `styles.css?v=6` e `manifest.webmanifest?v=6`, e o service
-  worker v6 (`audiolivros-v6`) usa **network-first para HTML/JS/CSS**
+  `app.js?v=7`, `styles.css?v=7` e `manifest.webmanifest?v=7`, e o service
+  worker v7 (`audiolivros-v7`, precache inclui `data/portugues-extra.json`) usa **network-first para HTML/JS/CSS**
   (cache só como reserva offline, com correspondência exata de URL) e
   stale-while-revalidate para os dados do catálogo. Quem tinha o SW antigo
   (que servia HTML novo com JS velho — prateleira de horror sem contagem,
@@ -159,9 +169,9 @@ foram preservados da v5 — progresso e favoritos de quem já usa continuam.
   no `index.html` e a `VERSAO` no `sw.js` juntos.**
 - **App Android (APK)**: o mesmo app empacotado para Android fica em
   `~/workspace/your_files/audiolivros/Audiolivros.apk` (projeto em
-  `~/workspace/audiolivros-android/`, versão **1.2 (versionCode 3)** com o
-  layout v6; o botão de download do site aponta para `Audiolivros.apk` na
-  raiz (download direto pelo Chrome) e fica oculto dentro do próprio app. As URLs com `?v=6` funcionam dentro
+  `~/workspace/audiolivros-android/`, versão **1.3 (versionCode 4)** com o
+  layout v6 + português ampliado; o botão de download do site aponta para `Audiolivros.apk` na
+  raiz (download direto pelo Chrome) e fica oculto dentro do próprio app. As URLs com `?v=7` funcionam dentro
   do WebView: tanto o `WebViewAssetLoader`
   (`https://appassets.androidplatform.net/assets/…`) quanto `file:///android_asset/…`
   resolvem o arquivo pelo caminho e ignoram a query string. O áudio é

@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Audiolivros — catálogo completo gratuito</title>
-<meta name="description" content="Aplicativo de audiolivros gratuitos: catálogo completo do LibriVox, com destaque para os títulos em português, horror e terror cósmico e seção de autores. Ouça por capítulos, continue de onde parou e salve favoritos.">
+<meta name="description" content="Aplicativo de audiolivros gratuitos: catálogo completo do LibriVox mais títulos em português de fontes livres (Imprensa Nacional e Internet Archive), com destaque para os títulos em português, horror e terror cósmico e seção de autores. Ouça por capítulos, continue de onde parou e salve favoritos.">
 <meta name="theme-color" content="#0b0d12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Audiolivros">
-<link rel="manifest" href="manifest.webmanifest?v=6">
+<link rel="manifest" href="manifest.webmanifest?v=7">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -32,7 +32,7 @@
     <button type="button" class="side-btn" data-view="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Favoritos</button>
   </nav>
   <div class="sidebar-rodape">
-    <p>Catálogo gratuito do LibriVox.<br>Sem login, sem anúncios.</p>
+    <p>Catálogo gratuito do LibriVox + fontes livres em português.<br>Sem login, sem anúncios.</p>
     <a class="btn-apk-side" href="Audiolivros.apk" download>Baixar app Android</a>
   </div>
 </aside>
@@ -54,14 +54,14 @@
   <!-- ============ INÍCIO ============ -->
   <section id="inicio" aria-labelledby="inicio-titulo">
     <div class="hero">
-      <p class="hero-selo">Catálogo completo e gratuito · LibriVox</p>
+      <p class="hero-selo">Catálogo completo e gratuito · LibriVox + fontes livres em português</p>
       <h1 id="inicio-titulo">O que você vai ouvir hoje?</h1>
       <p class="hero-texto">Clássicos narrados por voluntários do mundo inteiro, por capítulos, com progresso salvo neste aparelho.</p>
       <div class="hero-numeros" aria-label="Números do catálogo">
-        <div><strong id="stat-total">22.599</strong><span>títulos</span></div>
-        <div><strong id="stat-pt">112</strong><span>em português</span></div>
+        <div><strong id="stat-total">22.613</strong><span>títulos</span></div>
+        <div><strong id="stat-pt">126</strong><span>em português</span></div>
         <div><strong id="stat-horror">863</strong><span>de horror</span></div>
-        <div><strong id="stat-autores">7.144</strong><span>autores</span></div>
+        <div><strong id="stat-autores">7.150</strong><span>autores</span></div>
       </div>
       <p id="inicio-carregando" class="inicio-carregando" role="status" aria-live="polite">Carregando as prateleiras…</p>
     </div>
@@ -170,13 +170,15 @@
 
   <footer class="rodape">
     <h2>Sobre o catálogo e os direitos</h2>
-    <p>Catálogo completo coletado da <a href="https://librivox.org/api/info" target="_blank" rel="noopener">API oficial do LibriVox</a>.
-    As gravações são leituras de voluntários de obras em domínio público nos Estados Unidos, e os arquivos de áudio ficam hospedados no Archive.org.
+    <p>Catálogo completo coletado da <a href="https://librivox.org/api/info" target="_blank" rel="noopener">API oficial do LibriVox</a>,
+    mais 14 audiolivros em português de fontes livres auditadas (Imprensa Nacional/INCM e Internet Archive com licença CC — ver
+    <a href="AUDITORIA-PORTUGUES.md">auditoria das fontes em português</a>). Cada livro externo traz fonte e licença na ficha.
+    As gravações do LibriVox são leituras de voluntários de obras em domínio público nos Estados Unidos, e os arquivos de áudio ficam hospedados no Archive.org.
     A situação de direitos pode variar em outros países, incluindo o Brasil — confira a ficha oficial de cada livro antes de reutilizar o conteúdo.</p>
     <p id="rodape-meta"></p>
     <p>Sem login, sem anúncios. Favoritos e progresso ficam salvos só neste aparelho. O áudio é transmitido pela internet (streaming); o aplicativo e o catálogo funcionam offline depois da primeira visita.</p>
     <p id="instalar-dica" class="instalar-dica" hidden>Para instalar: abra o menu do navegador e toque em “Instalar app” ou “Adicionar à tela inicial”.</p>
-    <p class="apk-linha"><a class="btn-apk" href="Audiolivros.apk" download>Baixar app Android (APK 1.2 · 1,6 MB)</a></p>
+    <p class="apk-linha"><a class="btn-apk" href="Audiolivros.apk" download>Baixar app Android (APK 1.3 · 1,6 MB)</a></p>
     <p class="apk-dica">No Android: baixe pelo Chrome, toque no arquivo baixado e em “Instalar”. Se o sistema pedir, permita instalar apps do Chrome.</p>
   </footer>
 </main>
@@ -261,6 +263,6 @@
   } catch (e) {}
 })();
 </script>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 </body>
 </html>

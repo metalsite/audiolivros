@@ -93,6 +93,7 @@ main{max-width:1280px;margin:0 auto;padding:0 16px calc(var(--nav-altura) + var(
 .selo{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--borda);
   color:var(--muted);font-size:.74rem;font-weight:700}
 .selo-pt{color:#9fe3b1;border-color:#2c5c3a}
+.selo-fonte{color:var(--accent);border-color:#6b5220;margin-left:6px}
 .selo-horror{color:#ffb3bc;border-color:#6e2a36}
 .selo-coletivo{color:var(--accent);border-color:#6b5220}
 .progresso-salvo{margin:2px 0 0;color:var(--accent);font-size:.8rem;font-weight:700}

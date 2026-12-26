@@ -79,6 +79,7 @@ EXPLICITOS = {
     "Reina-Valera": "versao",               # tradução bíblica espanhola
     "Nestle 1904": "versao",                # texto grego do NT (Nestlé)
     "Stephanos 1550": "versao",             # Textus Receptus (Stephanus)
+    "Centro Escolar de Santiago e APEE Santiago": "instituicao",  # escola (Escrevinhando)
 }
 # Instituições: cuidado para não marcar pessoas — "Service" (singular)
 # fica fora por causa de Robert W. Service; "Church"/"Post" são sobrenomes.
@@ -121,6 +122,11 @@ def main():
     catalogo = []
     for nome in meta["chunks"]:
         catalogo.extend(carregar(nome))
+    # Títulos em português de fontes livres fora do LibriVox (ids ext-…)
+    try:
+        catalogo.extend(carregar("portugues-extra.json").get("livros", []))
+    except FileNotFoundError:
+        pass
 
     por_autor = {}
     sem_autor = 0
@@ -149,7 +155,7 @@ def main():
         com_capa = [b for b in a["livros"] if b.get("c")]
         com_capa.sort(key=lambda b: (b["l"] != principal,
                                      (b.get("a") or "").strip() != nome,
-                                     -b.get("s", 0), b["i"]))
+                                     -b.get("s", 0), str(b["i"])))
         item = {"n": nome, "q": len(a["livros"]), "l": idiomas}
         if a["p"]:
             item["p"] = a["p"]
@@ -172,6 +178,7 @@ def main():
             "gerado_em": datetime.now(timezone.utc).strftime(
                 "%Y-%m-%dT%H:%M:%SZ"),
             "fonte": "data/catalog-*.json (catálogo LibriVox local) + "
+                     "data/portugues-extra.json (fontes livres PT) + "
                      "data/horror.json; gerado sem rede por "
                      "tools/collect_autores.py",
             "total_autores": len(autores),

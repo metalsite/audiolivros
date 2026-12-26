@@ -1,5 +1,5 @@
 "use strict";
-/* Audiolivros v6 — layout app-first refeito do zero (Início com prateleiras,
+/* Audiolivros v7 — layout app-first refeito do zero (Início com prateleiras,
    Buscar, Horror, Autores, Favoritos+Continuar; sidebar no desktop).
    Dados/funções preservados da v5, incl. chaves de localStorage.
    Catálogo completo do LibriVox (índice local em data/*.json).
@@ -18,6 +18,7 @@ const VIEWS = ["inicio", "buscar", "portugues", "todos", "horror", "autores", "a
 let catalogo = [];          // livros já carregados (essencial, depois tudo)
 let idsCarregados = new Set();
 let meta = null;
+let extraMeta = null; // títulos PT de fontes livres fora do LibriVox (data/portugues-extra.json)
 let view = "inicio";        // inicio | buscar | portugues | todos | horror | autores | autor | continuar | favoritos
 let horrorIds = new Set();  // ids da prateleira Horror e terror cósmico
 let horrorMeta = null;
@@ -66,6 +67,8 @@ function duracaoTexto(livro) {
   }
   return livro.d || "";
 }
+const chaveId = (id) => /^\d+$/.test(id) ? Number(id) : id;
+const ordemRecente = (l) => l.r ?? l.i;
 const idiomaPT = (l) => l === "Portuguese" ? "Português" : (l || "Idioma não informado");
 
 /* ---------- favoritos / progresso (localStorage) ---------- */
@@ -90,7 +93,7 @@ function mesclarLivros(livros) {
   let novos = 0;
   for (const l of livros || []) {
     if (!l || l.i == null || idsCarregados.has(l.i)) continue;
-    l._busca = norm(l.t + " " + l.a);
+    l._busca = norm(l.t + " " + l.a + " " + ((l.x && (l.x.narrador + " " + l.x.fonte)) || ""));
     l._autores = String(l.a || "").split(";").map((x) => x.trim()).filter(Boolean);
     idsCarregados.add(l.i);
     catalogo.push(l);
@@ -117,9 +120,10 @@ async function carregarHorror() {
 }
 function atualizarContagens() {
   // Contagens reais vêm do meta/horror, mesmo antes de o catálogo completo chegar.
-  const total = (meta && meta.total) || catalogo.length;
-  const pt = (meta && meta.idiomas && meta.idiomas.Portuguese) ??
-    catalogo.filter((l) => l.l === "Portuguese").length;
+  const extraTotal = (extraMeta && extraMeta.total) || 0;
+  const total = ((meta && meta.total) || catalogo.length) + (meta ? extraTotal : 0);
+  const pt = ((meta && meta.idiomas && meta.idiomas.Portuguese) ??
+    catalogo.filter((l) => l.l === "Portuguese").length) + (meta ? extraTotal : 0);
   const horrorTotal = (horrorMeta && horrorMeta.total) || horrorIds.size;
   const resumo = $("#resumo-catalogo");
   if (resumo) resumo.textContent =
@@ -135,7 +139,8 @@ function atualizarContagens() {
   if (meta) {
     const dataColeta = (meta.coletado_em || "").slice(0, 10).split("-").reverse().join("/");
     $("#rodape-meta").textContent =
-      `Catálogo coletado em ${dataColeta}: ${fmtNum(meta.total)} livros em ${Object.keys(meta.idiomas || {}).length} idiomas.`;
+      `Catálogo LibriVox coletado em ${dataColeta}: ${fmtNum(meta.total)} livros em ${Object.keys(meta.idiomas || {}).length} idiomas` +
+      (extraTotal ? `, mais ${fmtNum(extraTotal)} títulos em português de fontes livres (Imprensa Nacional e Internet Archive — ver a ficha de cada livro).` : ".");
   }
 }
 function mostrarIndicadorCompleto(texto) {
@@ -151,11 +156,14 @@ function mostrarIndicadorCompleto(texto) {
 async function carregarCatalogo() {
   const status = $("#status");
   try {
-    const [metaRes, horrorOk, essencialRes] = await Promise.allSettled([
+    const [metaRes, horrorOk, essencialRes, extraRes] = await Promise.allSettled([
       buscarJSON("data/meta.json"),
       carregarHorror(),
       buscarJSON("data/essencial.json"),
+      buscarJSON("data/portugues-extra.json"),
     ]);
+    const extra = extraRes.status === "fulfilled" ? extraRes.value : null;
+    if (extra) extraMeta = extra.meta || null;
     if (metaRes.status !== "fulfilled") throw metaRes.reason;
     meta = metaRes.value;
     const chunks = meta.chunks || [];
@@ -168,6 +176,7 @@ async function carregarCatalogo() {
     if (essencial && essencial.length) {
       // Etapa 1: português + horror na tela de imediato, contagens reais.
       mesclarLivros(essencial);
+      if (extra) mesclarLivros(listaDeLivros(extra) || []);
       montarIdiomas();
       aplicarFiltros();
       // Etapa 2: catálogo completo em segundo plano, sem duplicar por id.
@@ -175,6 +184,7 @@ async function carregarCatalogo() {
     } else {
       // Sem essencial.json: carregamento completo antes de renderizar.
       await carregarCompletoEmSegundoPlano(chunks, true);
+      if (extra) mesclarLivros(listaDeLivros(extra) || []);
       montarIdiomas();
       aplicarFiltros();
     }
@@ -219,13 +229,14 @@ function montarIdiomas() {
   // Contagens reais do meta (válidas já na etapa essencial); sem meta, conta o carregado.
   let entradas;
   if (meta && meta.idiomas && Object.keys(meta.idiomas).length) {
-    entradas = Object.entries(meta.idiomas).sort((a, b) => b[1] - a[1]);
+    entradas = Object.entries(meta.idiomas).map(([l, n]) =>
+      [l, n + (l === "Portuguese" ? ((extraMeta && extraMeta.total) || 0) : 0)]).sort((a, b) => b[1] - a[1]);
   } else {
     const contagens = new Map();
     for (const l of catalogo) contagens.set(l.l, (contagens.get(l.l) || 0) + 1);
     entradas = [...contagens.entries()].sort((a, b) => b[1] - a[1]);
   }
-  const total = (meta && meta.total) || catalogo.length;
+  const total = ((meta && meta.total) || catalogo.length) + (meta ? ((extraMeta && extraMeta.total) || 0) : 0);
   sel.innerHTML = `<option value="">Todos (${fmtNum(total)})</option>` +
     entradas.map(([l, n]) =>
       `<option value="${String(l).replace(/"/g, "&quot;")}">${idiomaPT(l)} (${fmtNum(n)})</option>`).join("");
@@ -304,7 +315,7 @@ function aplicarFiltros(opcoes = {}) {
   else if (view === "continuar") {
     const ids = Object.entries(progresso)
       .sort((a, b) => (b[1].atualizado || 0) - (a[1].atualizado || 0))
-      .map(([id]) => Number(id));
+      .map(([id]) => chaveId(id));
     const porId = new Map(catalogo.map((l) => [l.i, l]));
     lista = ids.map((id) => porId.get(id)).filter(Boolean);
   } else if (view === "autor" && autorAtual) {
@@ -321,7 +332,7 @@ function aplicarFiltros(opcoes = {}) {
   if (view !== "continuar") {
     if (ord === "titulo") lista.sort((a, b) => a.t.localeCompare(b.t, "pt-BR"));
     else if (ord === "autor") lista.sort((a, b) => (a.a || "").localeCompare(b.a || "", "pt-BR") || a.t.localeCompare(b.t, "pt-BR"));
-    else if (ord === "recentes") lista.sort((a, b) => b.i - a.i);
+    else if (ord === "recentes") lista.sort((a, b) => ordemRecente(b) - ordemRecente(a));
     else if (ord === "curtos") lista.sort((a, b) => (a.s || Infinity) - (b.s || Infinity));
     else if (ord === "longos") lista.sort((a, b) => (b.s || 0) - (a.s || 0));
   }
@@ -387,6 +398,12 @@ function criarCard(livro) {
   card.querySelector("h3").textContent = livro.t;
   card.querySelector(".autor").textContent = livro.a || "Autor não informado";
   card.querySelector(".selo").textContent = idiomaPT(livro.l);
+  if (livro.x) {
+    const seloFonte = document.createElement("span");
+    seloFonte.className = "selo selo-fonte";
+    seloFonte.textContent = livro.x.fonte;
+    card.querySelector(".meta-linha").appendChild(seloFonte);
+  }
   card.querySelector(".dur").textContent =
     [duracaoTexto(livro), livro.n ? `${livro.n} ${livro.n === 1 ? "capítulo" : "capítulos"}` : ""]
       .filter(Boolean).join(" · ");
@@ -462,6 +479,16 @@ async function abrirDetalhe(livro) {
   if (img) { img.src = livro.c; img.onerror = () => img.remove(); }
   $("#detalhe-fechar").focus();
 
+  if (livro.x) { // externo: capítulos embutidos, sem rede
+    secoesAtuais = (livro.x.capitulos || []).map((c, idx) => ({
+      title: c.t || `Capítulo ${idx + 1}`,
+      listen_url: c.u,
+      playtime: c.s ? fmtTempo(c.s) : "",
+      readers: livro.x.narrador ? [{ display_name: livro.x.narrador }] : [],
+    }));
+    renderizarDetalhe(livro, { description: livro.x.descricao || "" });
+    return;
+  }
   try {
     const dados = await buscarDetalhe(livro.i);
     const det = (dados.books || [])[0];
@@ -484,7 +511,9 @@ function renderizarDetalhe(livro, det) {
   const conteudo = $("#detalhe-conteudo");
   const descricao = textoDaDescricao(det.description);
   const prog = progresso[livro.i];
-  const links = [
+  const links = livro.x ? [
+    livro.x.url_fonte && ["Ficha oficial na fonte", livro.x.url_fonte],
+  ].filter(Boolean) : [
     det.url_librivox && ["Ficha oficial no LibriVox", det.url_librivox],
     det.url_zip_file && ["Baixar o livro inteiro (ZIP)", det.url_zip_file],
     det.url_rss && ["RSS dos capítulos", det.url_rss],
@@ -501,12 +530,16 @@ function renderizarDetalhe(livro, det) {
     ${descricao ? `<p class="descricao"></p>` : ""}
     <div class="links-oficiais">${links.map(([rotulo, url]) =>
       `<a href="${url.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">${rotulo}</a>`).join("")}</div>
-    <p class="meta-linha">Fonte: LibriVox · leitura de voluntários · áudio hospedado no Archive.org.</p>
+    <p class="meta-linha fonte-linha"></p>
     ${secoesAtuais.length
       ? `<h3>Capítulos (${secoesAtuais.length})</h3><ol class="capitulos"></ol>`
       : `<div class="aviso">Este livro não tem capítulos de áudio disponíveis na API do LibriVox no momento.
          Use os links oficiais acima para conferir a ficha completa.</div>`}`;
+  // (aviso acima só aparece sem capítulos; externos sempre têm capítulos embutidos)
   if (descricao) resto.querySelector(".descricao").textContent = descricao;
+  resto.querySelector(".fonte-linha").textContent = livro.x
+    ? `Fonte: ${livro.x.fonte}${livro.x.narrador ? " · Narrador: " + livro.x.narrador : ""} · ${livro.x.licenca}`
+    : "Fonte: LibriVox · leitura de voluntários · áudio hospedado no Archive.org.";
   const btnOuvir = resto.querySelector(".btn-ouvir-agora");
   if (btnOuvir) btnOuvir.addEventListener("click", () => {
     const idx = prog && prog.cap < secoesAtuais.length ? prog.cap : 0;
@@ -578,7 +611,7 @@ function tocarCapitulo(livro, secoes, indice, posicaoInicial = 0) {
   if (livro.c) { capa.src = livro.c; capa.hidden = false; capa.onerror = () => { capa.hidden = true; }; }
   else capa.hidden = true;
   $("#btn-proximo").disabled = indice + 1 >= secoes.length;
-  $("#player-aviso").textContent = "Carregando o áudio… (o Archive.org pode demorar alguns segundos)";
+  $("#player-aviso").textContent = "Carregando o áudio… (pode demorar alguns segundos)";
   audio.src = sec.listen_url;
   audio.playbackRate = Number($("#velocidade").value) || 1;
   const aoCarregar = () => {
@@ -634,7 +667,7 @@ function atualizarMediaSession() {
     const sec = tocando.secoes[tocando.indice];
     navigator.mediaSession.metadata = new MediaMetadata({
       title: sec && sec.title ? sec.title : tocando.livro.t,
-      artist: tocando.livro.a || "LibriVox",
+      artist: tocando.livro.a || (tocando.livro.x && tocando.livro.x.fonte) || "LibriVox",
       album: tocando.livro.t,
       artwork: tocando.livro.c
         ? [{ src: tocando.livro.c, sizes: "512x512", type: "image/jpeg" }] : [],
@@ -1124,7 +1157,7 @@ function atualizarSecoes() {
   const titulos = {
     buscar: ["Buscar", "Todo o catálogo: título, autor, idioma e duração."],
     portugues: ["Em português", "Os clássicos da língua portuguesa no catálogo."],
-    todos: ["Todos os idiomas", "O catálogo completo do LibriVox."],
+    todos: ["Todos os idiomas", "O catálogo completo: LibriVox + fontes livres em português."],
     horror: ["", ""], autor: ["", ""],
     continuar: ["Continuar ouvindo", "Retome exatamente de onde parou."],
     favoritos: ["Favoritos", "Sua biblioteca pessoal neste aparelho."],
@@ -1135,7 +1168,7 @@ function atualizarSecoes() {
   document.body.dataset.view = view;
 }
 /* Grafias curadas (ex.: atalhos do Horror) -> nome exato no catálogo. */
-const ALIAS_AUTOR = { "Sheridan Le Fanu": "Joseph Sheridan Le Fanu" };
+const ALIAS_AUTOR = { "Sheridan Le Fanu": "Joseph Sheridan Le Fanu", "Machado de Assis": "Joaquim Maria Machado de Assis" };
 function abrirAutor(nome, origem = "autores", opcoes = {}) {
   nome = ALIAS_AUTOR[nome] || nome;
   guardarBuscaAtual();
@@ -1360,7 +1393,7 @@ carregarCatalogo();
 function livrosContinuar() {
   const ids = Object.entries(progresso)
     .sort((a, b) => (b[1].atualizado || 0) - (a[1].atualizado || 0))
-    .map(([id]) => Number(id));
+    .map(([id]) => chaveId(id));
   const porId = new Map(catalogo.map((l) => [l.i, l]));
   return ids.map((id) => porId.get(id)).filter(Boolean);
 }
@@ -1396,7 +1429,7 @@ function renderizarInicio() {
   const horror = catalogo.filter((l) => horrorIds.has(l.i))
     .sort((a, b) => pesoHorror(a) - pesoHorror(b) || a.t.localeCompare(b.t, "pt-BR"));
   encherPrateleira("prat-horror", horror.slice(0, 18));
-  const recentes = [...catalogo].sort((a, b) => b.i - a.i);
+  const recentes = [...catalogo].sort((a, b) => ordemRecente(b) - ordemRecente(a));
   encherPrateleira("prat-recentes", recentes.slice(0, 18));
   renderizarAutoresDestaque();
 }

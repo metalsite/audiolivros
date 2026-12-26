@@ -1,4 +1,4 @@
-/* Service worker — Audiolivros v6.
+/* Service worker — Audiolivros v7.
    Estratégias (para nunca misturar versões):
    - HTML/JS/CSS/manifest: NETWORK-FIRST (rede primeiro; cache só como
      reserva offline, com correspondência exata de URL — app.js?v=6 nunca
@@ -10,12 +10,13 @@
    - Áudio é streaming do Archive.org: nunca entra no cache.
    Ao publicar uma versão nova, aumente a versão abaixo E o ?v= dos
    assets no index.html. */
-const VERSAO = "audiolivros-v6";
+const VERSAO = "audiolivros-v7";
 const SHELL = ["./", "index.html", "styles.css?v=6", "app.js?v=6",
                "manifest.webmanifest?v=6", "icon.svg",
                "icons/icon-192.png", "icons/icon-512.png",
                "icons/icon-maskable-512.png",
-               "data/meta.json", "data/horror.json", "data/essencial.json"];
+               "data/meta.json", "data/horror.json", "data/essencial.json",
+               "data/portugues-extra.json"];
 
 self.addEventListener("install", (ev) => {
   ev.waitUntil(
