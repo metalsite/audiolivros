@@ -4,82 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Audiolivros — catálogo completo gratuito</title>
-<meta name="description" content="Aplicativo de audiolivros gratuitos: catálogo completo do LibriVox, com destaque para os títulos em português. Ouça por capítulos, continue de onde parou e salve favoritos.">
-<meta name="theme-color" content="#14100c">
+<meta name="description" content="Aplicativo de audiolivros gratuitos: catálogo completo do LibriVox, com destaque para os títulos em português, horror e terror cósmico e seção de autores. Ouça por capítulos, continue de onde parou e salve favoritos.">
+<meta name="theme-color" content="#0b0d12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Audiolivros">
-<link rel="manifest" href="manifest.webmanifest?v=5">
+<link rel="manifest" href="manifest.webmanifest?v=6">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
-<header class="topo">
-  <div class="topo-inner">
-    <div class="marca" aria-hidden="true">
-      <svg viewBox="0 0 64 64" width="40" height="40"><rect x="4" y="4" width="56" height="56" rx="14" fill="#241a10"/><path d="M18 20c5-2.6 10-2.6 14 .8 4-3.4 9-3.4 14-.8v24c-5-2.6-10-2.6-14 .8-4-3.4-9-3.4-14-.8z" fill="none" stroke="#e8a33d" stroke-width="3" stroke-linejoin="round"/><path d="M32 20.8v24" stroke="#e8a33d" stroke-width="3"/><path d="M14 30v6a4 4 0 0 0 4 4h2V26h-2a4 4 0 0 0-4 4zm36 0v6a4 4 0 0 1-4 4h-2V26h2a4 4 0 0 1 4 4z" fill="#f3e5cf"/></svg>
-    </div>
-    <div class="topo-textos">
-      <h1>Audiolivros</h1>
-      <p class="subtitulo" id="resumo-catalogo">Carregando o catálogo completo…</p>
-    </div>
-    <button type="button" id="btn-instalar" class="btn-instalar" hidden>
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 3v10m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Instalar app
-    </button>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<aside class="sidebar" aria-label="Navegação principal">
+  <div class="marca-bloco">
+    <svg class="marca-icone" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#1d2433"/><path d="M18 20c5-2.6 10-2.6 14 .8 4-3.4 9-3.4 14-.8v24c-5-2.6-10-2.6-14 .8-4-3.4-9-3.4-14-.8z" fill="none" stroke="#f0a832" stroke-width="3" stroke-linejoin="round"/><path d="M32 20.8v24" stroke="#f0a832" stroke-width="3"/><path d="M14 30v6a4 4 0 0 0 4 4h2V26h-2a4 4 0 0 0-4 4zm36 0v6a4 4 0 0 1-4 4h-2V26h2a4 4 0 0 1 4 4z" fill="#f5f1e8"/></svg>
+    <div><strong>Audiolivros</strong><span id="resumo-catalogo">Carregando o catálogo…</span></div>
   </div>
+  <nav class="sidebar-nav">
+    <button type="button" class="side-btn" data-view="inicio" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6H10v6H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Início</button>
+    <button type="button" class="side-btn" data-view="buscar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Buscar</button>
+    <button type="button" class="side-btn side-horror" data-view="horror" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 3.9-2.5 5.2-.9.9-1.5 1.6-1.5 2.8H9c0-1.2-.6-1.9-1.5-2.8C6.2 13.9 5 12.4 5 10a7 7 0 0 1 7-7zM9.5 21h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1.15" fill="currentColor"/><circle cx="15" cy="10.5" r="1.15" fill="currentColor"/></svg>Horror</button>
+    <button type="button" class="side-btn" data-view="autores" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Autores</button>
+    <button type="button" class="side-btn" data-view="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Favoritos</button>
+  </nav>
+  <div class="sidebar-rodape">
+    <p>Catálogo gratuito do LibriVox.<br>Sem login, sem anúncios.</p>
+    <a class="btn-apk-side" href="Audiolivros.apk" download>Baixar app Android</a>
+  </div>
+</aside>
+
+<div class="shell">
+<header class="topbar">
+  <div class="marca-bloco marca-mobile">
+    <svg class="marca-icone" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#1d2433"/><path d="M18 20c5-2.6 10-2.6 14 .8 4-3.4 9-3.4 14-.8v24c-5-2.6-10-2.6-14 .8-4-3.4-9-3.4-14-.8z" fill="none" stroke="#f0a832" stroke-width="3" stroke-linejoin="round"/><path d="M32 20.8v24" stroke="#f0a832" stroke-width="3"/><path d="M14 30v6a4 4 0 0 0 4 4h2V26h-2a4 4 0 0 0-4 4zm36 0v6a4 4 0 0 1-4 4h-2V26h2a4 4 0 0 1 4 4z" fill="#f5f1e8"/></svg>
+    <strong>Audiolivros</strong>
+  </div>
+  <button type="button" id="atalho-busca" class="atalho-busca" aria-label="Ir para a busca">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>Buscar título ou autor…</span>
+  </button>
+  <button type="button" id="btn-instalar" class="btn-instalar" hidden>Instalar app</button>
 </header>
 
-<div class="barra-fixa">
-  <div class="busca-linha">
-    <label class="sr-only" for="busca">Buscar por título ou autor</label>
+<main id="conteudo" tabindex="-1">
+  <!-- ============ INÍCIO ============ -->
+  <section id="inicio" aria-labelledby="inicio-titulo">
+    <div class="hero">
+      <p class="hero-selo">Catálogo completo e gratuito · LibriVox</p>
+      <h1 id="inicio-titulo">O que você vai ouvir hoje?</h1>
+      <p class="hero-texto">Clássicos narrados por voluntários do mundo inteiro, por capítulos, com progresso salvo neste aparelho.</p>
+      <div class="hero-numeros" aria-label="Números do catálogo">
+        <div><strong id="stat-total">22.599</strong><span>títulos</span></div>
+        <div><strong id="stat-pt">112</strong><span>em português</span></div>
+        <div><strong id="stat-horror">863</strong><span>de horror</span></div>
+        <div><strong id="stat-autores">7.144</strong><span>autores</span></div>
+      </div>
+      <p id="inicio-carregando" class="inicio-carregando" role="status" aria-live="polite">Carregando as prateleiras…</p>
+    </div>
+
+    <section class="prateleira" id="prat-continuar-wrap" aria-labelledby="prat-continuar-titulo" hidden>
+      <div class="prat-topo"><h2 id="prat-continuar-titulo">Continuar ouvindo</h2>
+        <button type="button" class="ver-tudo" data-ir="continuar">Ver tudo</button></div>
+      <div class="prat-linha" id="prat-continuar"></div>
+    </section>
+
+    <section class="prateleira" aria-labelledby="prat-pt-titulo">
+      <div class="prat-topo"><div><h2 id="prat-pt-titulo">Em português</h2><p>Machado de Assis e os clássicos da língua</p></div>
+        <button type="button" class="ver-tudo" data-ir="portugues">Ver tudo</button></div>
+      <div class="prat-linha" id="prat-pt"></div>
+    </section>
+
+    <section class="prateleira prat-horror" aria-labelledby="prat-horror-titulo">
+      <div class="prat-topo"><div><h2 id="prat-horror-titulo">Horror e terror cósmico</h2><p>Lovecraft, Poe, Stoker e 45 autores internacionais</p></div>
+        <button type="button" class="ver-tudo" data-ir="horror">Ver tudo</button></div>
+      <div class="prat-linha" id="prat-horror"></div>
+    </section>
+
+    <section class="prateleira" aria-labelledby="prat-autores-titulo">
+      <div class="prat-topo"><div><h2 id="prat-autores-titulo">Autores em destaque</h2><p>Toque para ver só os livros do autor</p></div>
+        <button type="button" class="ver-tudo" data-ir="autores">Ver tudo</button></div>
+      <div class="prat-linha prat-autores-linha" id="prat-autores"></div>
+    </section>
+
+    <section class="prateleira" aria-labelledby="prat-recentes-titulo">
+      <div class="prat-topo"><div><h2 id="prat-recentes-titulo">Recentes no catálogo</h2><p>Os últimos títulos incorporados ao acervo</p></div>
+        <button type="button" class="ver-tudo" data-ir="recentes">Ver tudo</button></div>
+      <div class="prat-linha" id="prat-recentes"></div>
+    </section>
+  </section>
+
+  <!-- ============ BUSCA (contextual) ============ -->
+  <div id="busca-wrap" class="busca-wrap" hidden>
+    <label class="sr-only" for="busca">Buscar</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     <input id="busca" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
            placeholder="Buscar título ou autor em todo o catálogo…">
   </div>
-  <nav class="chips chips-principais" aria-label="Filtros rápidos">
-    <button type="button" class="chip" data-view="portugues" aria-pressed="true">Em português <span id="conta-pt" class="chip-num"></span></button>
-    <button type="button" class="chip" data-view="todos" aria-pressed="false">Todos os idiomas <span id="conta-todos" class="chip-num"></span></button>
-    <button type="button" class="chip chip-horror" data-view="horror" aria-pressed="false">Horror e terror cósmico <span id="conta-horror" class="chip-num"></span></button>
-    <button type="button" class="chip" data-view="autores" aria-pressed="false">Autores <span id="conta-autores" class="chip-num"></span></button>
-    <button type="button" class="chip" data-view="continuar" aria-pressed="false">Continuar ouvindo</button>
-    <button type="button" class="chip" data-view="favoritos" aria-pressed="false">Favoritos</button>
-  </nav>
-  <nav id="horror-autores" class="chips chips-autores" aria-label="Autores de horror e terror cósmico" hidden></nav>
-</div>
 
-<div class="controles">
-  <label>Idioma
-    <select id="idioma" aria-label="Filtrar por idioma"></select>
-  </label>
-  <label>Ordenar
-    <select id="ordenar" aria-label="Ordenar resultados">
-      <option value="titulo">Título (A–Z)</option>
-      <option value="autor">Autor (A–Z)</option>
-      <option value="recentes">Mais recentes no catálogo</option>
-      <option value="curtos">Mais curtos primeiro</option>
-      <option value="longos">Mais longos primeiro</option>
-    </select>
-  </label>
-</div>
-
-<main>
+  <!-- ============ AUTORES ============ -->
   <section id="secao-autores" aria-labelledby="autores-titulo" hidden>
-    <div class="autores-topo">
-      <div>
-        <h2 id="autores-titulo">Autores</h2>
-        <p id="autores-resumo" class="status">Carregando a lista de autores…</p>
-      </div>
-      <label class="autores-ordenar">Ordenar
+    <div class="pagina-topo">
+      <div><h2 id="autores-titulo">Autores</h2><p id="autores-resumo" class="status">Carregando a lista de autores…</p></div>
+      <label class="campo-ordenar">Ordenar
         <select id="autores-ordem" aria-label="Ordenar autores">
           <option value="livros" selected>Mais livros primeiro</option>
           <option value="nome">Nome (A–Z)</option>
-        </select>
-      </label>
+        </select></label>
     </div>
-    <nav class="chips chips-autores-filtro" aria-label="Filtro de autores">
+    <nav class="chips" aria-label="Filtro de autores">
       <button type="button" class="chip" data-autores-filtro="todos" aria-pressed="true">Todos</button>
       <button type="button" class="chip" data-autores-filtro="pt" aria-pressed="false">Em português</button>
       <button type="button" class="chip chip-horror" data-autores-filtro="horror" aria-pressed="false">Horror e terror cósmico</button>
@@ -87,22 +123,50 @@
     </nav>
     <div id="autores-letras" class="autores-letras" role="group" aria-label="Filtrar pela letra inicial do nome"></div>
     <div id="lista-autores" class="lista-autores"></div>
-    <div class="mais-linha">
-      <button type="button" id="autores-mais" class="btn-mais" hidden>Mostrar mais autores</button>
+    <div class="mais-linha"><button type="button" id="autores-mais" class="btn-mais" hidden>Mostrar mais autores</button></div>
+  </section>
+
+  <!-- ============ BIBLIOTECA / LISTAS ============ -->
+  <section id="biblioteca" aria-labelledby="bib-titulo" hidden>
+    <div id="horror-hero" class="horror-hero" hidden>
+      <p class="hero-selo selo-vermelho">Prateleira temática</p>
+      <h2>Horror e terror cósmico</h2>
+      <p>Gêneros oficiais do LibriVox unidos à obra de 45 autores internacionais — do gótico ao cósmico. Quase tudo em inglês; 2 títulos em português.</p>
     </div>
+    <section id="autor-pagina" aria-labelledby="autor-nome" hidden>
+      <button type="button" id="autor-voltar" class="btn-voltar">← Voltar</button>
+      <div id="autor-cabecalho" class="autor-cabecalho"></div>
+    </section>
+    <div class="pagina-topo" id="bib-topo">
+      <div><h2 id="bib-titulo">Buscar</h2><p id="bib-sub" class="status"></p></div>
+    </div>
+    <nav id="escopo-chips" class="chips" aria-label="Escopo da busca">
+      <button type="button" class="chip" data-view="portugues" aria-pressed="false">Em português <span id="conta-pt" class="chip-num"></span></button>
+      <button type="button" class="chip" data-view="todos" aria-pressed="false">Todos os idiomas <span id="conta-todos" class="chip-num"></span></button>
+      <button type="button" class="chip chip-horror" data-view="horror" aria-pressed="false">Horror <span id="conta-horror" class="chip-num"></span></button>
+    </nav>
+    <nav id="horror-autores" class="chips chips-autores" aria-label="Autores de horror e terror cósmico" hidden></nav>
+    <section id="fav-continuar" aria-labelledby="fav-continuar-titulo" hidden>
+      <div class="prat-topo"><h3 id="fav-continuar-titulo">Continuar ouvindo</h3>
+        <button type="button" class="ver-tudo" data-ir="continuar">Ver tudo</button></div>
+      <div class="prat-linha" id="fav-continuar-lista"></div>
+      <h3 class="fav-titulo">Seus favoritos</h3>
+    </section>
+    <div class="controles">
+      <label>Idioma <select id="idioma" aria-label="Filtrar por idioma"></select></label>
+      <label>Ordenar <select id="ordenar" aria-label="Ordenar resultados">
+        <option value="titulo">Título (A–Z)</option>
+        <option value="autor">Autor (A–Z)</option>
+        <option value="recentes">Mais recentes no catálogo</option>
+        <option value="curtos">Mais curtos primeiro</option>
+        <option value="longos">Mais longos primeiro</option>
+      </select></label>
+    </div>
+    <p id="carregando-completo" class="carregando-completo" role="status" aria-live="polite" hidden></p>
+    <p id="status" class="status" role="status" aria-live="polite">Carregando…</p>
+    <section id="grade" class="grade" aria-label="Resultados"></section>
+    <div class="mais-linha"><button type="button" id="mostrar-mais" class="btn-mais" hidden>Mostrar mais</button></div>
   </section>
-
-  <section id="autor-pagina" aria-labelledby="autor-nome" hidden>
-    <button type="button" id="autor-voltar" class="btn-voltar">← Voltar</button>
-    <div id="autor-cabecalho" class="autor-cabecalho"></div>
-  </section>
-
-  <p id="carregando-completo" class="carregando-completo" role="status" aria-live="polite" hidden></p>
-  <p id="status" class="status" role="status" aria-live="polite">Carregando…</p>
-  <section id="grade" class="grade" aria-label="Resultados"></section>
-  <div class="mais-linha">
-    <button type="button" id="mostrar-mais" class="btn-mais" hidden>Mostrar mais</button>
-  </div>
 
   <footer class="rodape">
     <h2>Sobre o catálogo e os direitos</h2>
@@ -112,36 +176,18 @@
     <p id="rodape-meta"></p>
     <p>Sem login, sem anúncios. Favoritos e progresso ficam salvos só neste aparelho. O áudio é transmitido pela internet (streaming); o aplicativo e o catálogo funcionam offline depois da primeira visita.</p>
     <p id="instalar-dica" class="instalar-dica" hidden>Para instalar: abra o menu do navegador e toque em “Instalar app” ou “Adicionar à tela inicial”.</p>
-    <p class="apk-linha"><a class="btn-apk" href="Audiolivros.apk" download>Baixar app Android (APK 1.1 · 1,6 MB)</a></p>
+    <p class="apk-linha"><a class="btn-apk" href="Audiolivros.apk" download>Baixar app Android (APK 1.2 · 1,6 MB)</a></p>
     <p class="apk-dica">No Android: baixe pelo Chrome, toque no arquivo baixado e em “Instalar”. Se o sistema pedir, permita instalar apps do Chrome.</p>
   </footer>
 </main>
+</div>
 
 <nav id="nav-inferior" class="nav-inferior" aria-label="Navegação principal">
-  <button type="button" class="nav-btn" data-view="portugues" aria-pressed="true">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 18V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-    <span>Português</span>
-  </button>
-  <button type="button" class="nav-btn nav-horror" data-view="horror" aria-pressed="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 3.9-2.5 5.2-.9.9-1.5 1.6-1.5 2.8H9c0-1.2-.6-1.9-1.5-2.8C6.2 13.9 5 12.4 5 10a7 7 0 0 1 7-7zM9.5 21h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1.15" fill="currentColor"/><circle cx="15" cy="10.5" r="1.15" fill="currentColor"/></svg>
-    <span>Horror</span>
-  </button>
-  <button type="button" class="nav-btn" data-view="todos" aria-pressed="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-    <span>Todos</span>
-  </button>
-  <button type="button" class="nav-btn" data-view="autores" aria-pressed="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <span>Autores</span>
-  </button>
-  <button type="button" class="nav-btn" data-view="continuar" aria-pressed="false" aria-label="Continuar ouvindo">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 1 1-1 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 4v6h6M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span aria-hidden="true">Retomar</span>
-  </button>
-  <button type="button" class="nav-btn" data-view="favoritos" aria-pressed="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-    <span>Favoritos</span>
-  </button>
+  <button type="button" class="nav-btn" data-view="inicio" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6H10v6H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Início</span></button>
+  <button type="button" class="nav-btn" data-view="buscar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Buscar</span></button>
+  <button type="button" class="nav-btn nav-horror" data-view="horror" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 3.9-2.5 5.2-.9.9-1.5 1.6-1.5 2.8H9c0-1.2-.6-1.9-1.5-2.8C6.2 13.9 5 12.4 5 10a7 7 0 0 1 7-7zM9.5 21h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1.15" fill="currentColor"/><circle cx="15" cy="10.5" r="1.15" fill="currentColor"/></svg><span>Horror</span></button>
+  <button type="button" class="nav-btn" data-view="autores" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Autores</span></button>
+  <button type="button" class="nav-btn" data-view="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Favoritos</span></button>
 </nav>
 
 <div id="detalhe-fundo" class="modal-fundo" hidden>
@@ -152,12 +198,12 @@
 </div>
 
 <div id="player" class="player" hidden>
+  <button type="button" id="player-expandir" class="player-expandir" aria-expanded="false" aria-controls="player" aria-label="Expandir player">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
   <div class="player-info" id="player-info">
     <img id="player-capa" alt="" referrerpolicy="no-referrer" hidden>
-    <div class="player-textos">
-      <strong id="player-livro"></strong>
-      <span id="player-capitulo"></span>
-    </div>
+    <div class="player-textos"><strong id="player-livro"></strong><span id="player-capitulo"></span></div>
   </div>
   <div class="player-progresso">
     <span id="tempo-atual">0:00</span>
@@ -171,31 +217,23 @@
     <button type="button" id="btn-proximo" aria-label="Próximo capítulo">⏭</button>
     <label class="player-opcao">Velocidade
       <select id="velocidade" aria-label="Velocidade de reprodução">
-        <option value="0.75">0,75×</option>
-        <option value="1" selected>1×</option>
-        <option value="1.25">1,25×</option>
-        <option value="1.5">1,5×</option>
-        <option value="1.75">1,75×</option>
-        <option value="2">2×</option>
-      </select>
-    </label>
+        <option value="0.75">0,75×</option><option value="1" selected>1×</option>
+        <option value="1.25">1,25×</option><option value="1.5">1,5×</option>
+        <option value="1.75">1,75×</option><option value="2">2×</option>
+      </select></label>
     <label class="player-opcao">Dormir em
       <select id="sono" aria-label="Temporizador de sono">
-        <option value="0" selected>Desligado</option>
-        <option value="5">5 min</option>
-        <option value="10">10 min</option>
-        <option value="15">15 min</option>
-        <option value="30">30 min</option>
-        <option value="45">45 min</option>
+        <option value="0" selected>Desligado</option><option value="5">5 min</option>
+        <option value="10">10 min</option><option value="15">15 min</option>
+        <option value="30">30 min</option><option value="45">45 min</option>
         <option value="60">60 min</option>
-      </select>
-    </label>
+      </select></label>
   </div>
-  <button type="button" id="player-expandir" class="player-expandir" aria-expanded="false"
-          aria-controls="player" aria-label="Expandir player">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </button>
   <p id="player-aviso" class="player-aviso" role="status" aria-live="polite"></p>
+  <div id="player-capitulos-wrap" class="player-capitulos-wrap">
+    <h3>Capítulos</h3>
+    <ol id="player-capitulos" class="capitulos"></ol>
+  </div>
 </div>
 
 <audio id="audio" preload="metadata"></audio>
@@ -213,7 +251,7 @@
       if (!tinhaControlador) return;
       var agora = Date.now(), ultimo = 0;
       try { ultimo = Number(sessionStorage.getItem("audiolivros:sw-recarregou") || 0); } catch (e) {}
-      if (agora - ultimo < 60000) return; // nunca entra em loop de reload
+      if (agora - ultimo < 60000) return;
       try { sessionStorage.setItem("audiolivros:sw-recarregou", String(agora)); } catch (e) {}
       window.location.reload();
     });
@@ -223,6 +261,6 @@
   } catch (e) {}
 })();
 </script>
-<script src="app.js?v=5" defer></script>
+<script src="app.js?v=6" defer></script>
 </body>
 </html>

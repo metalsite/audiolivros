@@ -1,7 +1,7 @@
-/* Service worker — Audiolivros v4.
+/* Service worker — Audiolivros v6.
    Estratégias (para nunca misturar versões):
    - HTML/JS/CSS/manifest: NETWORK-FIRST (rede primeiro; cache só como
-     reserva offline, com correspondência exata de URL — app.js?v=5 nunca
+     reserva offline, com correspondência exata de URL — app.js?v=6 nunca
      recebe um app.js antigo do cache).
    - Dados do catálogo (data/*.json) e ícones: stale-while-revalidate
      (abre rápido/offline e atualiza em segundo plano). data/autores.json
@@ -10,9 +10,9 @@
    - Áudio é streaming do Archive.org: nunca entra no cache.
    Ao publicar uma versão nova, aumente a versão abaixo E o ?v= dos
    assets no index.html. */
-const VERSAO = "audiolivros-v5";
-const SHELL = ["./", "index.html", "styles.css?v=5", "app.js?v=5",
-               "manifest.webmanifest?v=5", "icon.svg",
+const VERSAO = "audiolivros-v6";
+const SHELL = ["./", "index.html", "styles.css?v=6", "app.js?v=6",
+               "manifest.webmanifest?v=6", "icon.svg",
                "icons/icon-192.png", "icons/icon-512.png",
                "icons/icon-maskable-512.png",
                "data/meta.json", "data/horror.json", "data/essencial.json"];

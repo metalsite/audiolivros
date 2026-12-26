@@ -3,6 +3,28 @@
 Aplicativo web/PWA em português para ouvir audiolivros gratuitos, pensado para celular.
 Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://metalsite.github.io/audiolivros/
 
+## Layout v6 (refeito do zero, 25/12/2026)
+
+Modelo: app de audiolivros de catálogo gigante gratuito, uso principal no
+celular, descoberta por prateleiras + busca. Padrões internacionais do modelo
+(sem copiar marca de ninguém): Audible (prateleiras horizontais, continuar
+ouvindo, player), Spotify (dark, navegação inferior, mini-player) e
+Libby/Apple Books (capas grandes, biblioteca limpa). Layout escolhido:
+**híbrido app-first** — no celular, navegação inferior de 5 itens
+(**Início · Buscar · Horror · Autores · Favoritos**); o **Início** abre com
+números reais do catálogo e prateleiras horizontais de capas grandes
+(Continuar ouvindo quando há progresso, Em português, Horror e terror
+cósmico, Autores em destaque, Recentes), cada uma com "Ver tudo"; **Buscar**
+concentra busca grande + escopo (português/todos/horror) + idioma/ordenação
++ grade de capas; **Horror** tem abertura própria em vermelho contido;
+**Favoritos** reúne Continuar ouvindo + favoritos; detalhe é folha inferior
+no celular e painel no desktop; player é mini-player fixo acima da navegação,
+expansível para tela de reprodução (capa grande, progresso, velocidade,
+sono e lista de capítulos). No desktop (≥1024px), barra lateral de navegação
++ conteúdo largo. Dados, funções e chaves de `localStorage`
+(`audiolivros:favoritos`, `audiolivros:progresso`, `audiolivros:velocidade`)
+foram preservados da v5 — progresso e favoritos de quem já usa continuam.
+
 ## Catálogo (dados reais)
 
 - Fonte: API oficial do LibriVox — https://librivox.org/api/feed/audiobooks (docs: https://librivox.org/api/info)
@@ -18,7 +40,7 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
 
 ## Funcionalidades
 
-- Abertura em "Em português" (112) com acesso a todos os idiomas (22.599).
+- Abertura no **Início** (prateleiras), com Em português (112) e todos os idiomas (22.599) a um toque.
 - Prateleira **"Horror e terror cósmico" (863 títulos)**: gêneros oficiais do
   LibriVox *Horror & Supernatural Fiction* (530) + *Gothic Fiction* (87), unidos
   à obra de 45 autores internacionais de horror/terror cósmico/weird no catálogo
@@ -31,8 +53,8 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
   Álvares de Azevedo, e *O Defunto*, de Eça de Queirós). Dados em
   `data/horror.json`, gerados por `tools/collect_horror.py`. Os atalhos de
   autores em destaque abrem a **página do autor** (ver seção Autores).
-- **Seção "Autores"** (chip no desktop e 6º item da navegação inferior no
-  celular): lista de autores individuais do catálogo com busca por nome (sem
+- **Seção "Autores"** (item próprio na navegação inferior do celular e na
+  barra lateral do desktop): lista de autores individuais do catálogo com busca por nome (sem
   acento), filtro por letra inicial do nome como está no catálogo (A–Z e `#`
   para quem não começa com letra), ordenação por mais livros ou A–Z e filtros
   rápidos **Todos · Em português · Horror e terror cósmico · Mais livros**
@@ -42,7 +64,7 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
   Os dados vêm de `data/autores.json` com **carregamento preguiçoso** (só ao
   abrir a seção ou uma página de autor — não pesa a abertura) e entram no
   cache do service worker após o primeiro uso. A contagem de autores
-  individuais aparece no título da seção e no chip (antes de carregar, o texto
+  individuais aparece no título da seção (antes de carregar, o texto
   diz honestamente que está carregando).
   - **Página do autor**: tocar num autor abre a grade só com os livros dele.
     **Regra de coautoria**: o casamento é **exato** por nome separado por `;`
@@ -85,20 +107,18 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
 - **Carregamento em etapas**: o app busca primeiro `data/meta.json`,
   `data/horror.json` e `data/essencial.json` (união dos 112 em português com
   os 863 de horror, mesmos campos `i,t,a,l,d,s,n,c`) e já mostra
-  "Em português" com as contagens reais (22.599 / 112 / 863). Os 12 chunks
+  o **Início** (prateleiras de português/horror) com as contagens reais (22.599 / 112 / 863). Os 12 chunks
   completos chegam em segundo plano com indicador visível
   ("Carregando catálogo completo… X/12") e são mesclados sem duplicar por
   id; busca/filtros antes de completar operam no subconjunto carregado (o
   status avisa) e são reaplicados ao completar. Se `essencial.json` falhar,
   o app cai para o carregamento completo anterior, sem quebrar.
-- **Navegação inferior fixa só no celular (≤720px)**: Português, Horror,
-  Todos, Autores, Retomar (= Continuar ouvindo, rótulo encurtado para caber
-  com 6 itens em 320–430px; o nome acessível continua "Continuar ouvindo") e
-  Favoritos (ícones SVG + rótulos, alvos ≥48px,
-  `safe-area-inset-bottom`), sincronizada com os chips do desktop (ocultos
-  no celular; os atalhos de autores do horror continuam visíveis na
-  prateleira). Cabeçalho compacto, busca fixa ao rolar, grade de cards em
-  2 colunas (390px e 320px sem quebra horizontal).
+- **Navegação**: no celular, barra inferior fixa de 5 itens (Início,
+  Buscar, Horror, Autores, Favoritos; ícones SVG + rótulos, alvos ≥48px,
+  `safe-area-inset-bottom`); Continuar ouvindo é prateleira no Início e
+  seção em Favoritos. No desktop (≥1024px), barra lateral com os mesmos
+  5 destinos e grade maior. Busca grande fixa ao rolar nas telas de lista;
+  grade de capas em 2 colunas no celular (320–430px sem quebra horizontal).
 - **Player**: no celular é um mini-player fixo acima da navegação (capa,
   título/capítulo, play/pause, próximo) que expande ao tocar (capa grande,
   progresso, velocidade, temporizador de sono, anterior/próximo grandes) e
@@ -109,7 +129,7 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
   **bottom sheet** no celular (capítulos tocáveis ≥48px, foco preso no
   diálogo, ESC fecha).
 - **PWA**: manifest completo (`name`, `short_name`, `display: standalone`,
-  tema/fundo `#14100c`, `lang: pt-BR`, `start_url`/`scope`) com
+  tema/fundo `#0b0d12`, `lang: pt-BR`, `start_url`/`scope`) com
   `icons/icon-192.png`, `icons/icon-512.png` e
   `icons/icon-maskable-512.png`, mantendo `icon.svg` como fallback.
   `orientation: "any"` de propósito: o layout é responsivo e travar em
@@ -119,8 +139,8 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
   instrução curta e discreta no rodapé (menu do navegador → Instalar /
   Adicionar à tela inicial).
 - **Sem mistura de versões (bug corrigido)**: `index.html` referencia
-  `app.js?v=4`, `styles.css?v=4` e `manifest.webmanifest?v=4`, e o service
-  worker v4 (`audiolivros-v4`) usa **network-first para HTML/JS/CSS**
+  `app.js?v=6`, `styles.css?v=6` e `manifest.webmanifest?v=6`, e o service
+  worker v6 (`audiolivros-v6`) usa **network-first para HTML/JS/CSS**
   (cache só como reserva offline, com correspondência exata de URL) e
   stale-while-revalidate para os dados do catálogo. Quem tinha o SW antigo
   (que servia HTML novo com JS velho — prateleira de horror sem contagem,
@@ -128,7 +148,7 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
   um guard inline no `index.html` (que roda mesmo se o JS velho for
   servido — o cache antigo casa URLs ignorando o `?v=`, então versionar
   sozinho não bastava) força a checagem de atualização do SW sem cache
-  HTTP (`updateViaCache: "none"` + `registration.update()`); o SW v4
+  HTTP (`updateViaCache: "none"` + `registration.update()`); o SW novo
   instala com `skipWaiting`, apaga os caches antigos, assume o controle
   (`clients.claim`) e a página recarrega uma única vez (com trava
   anti-loop), já servida por network-first na versão íntegra.
@@ -139,7 +159,9 @@ Destino de publicação: **metalsite/audiolivros** (GitHub Pages) → https://me
   no `index.html` e a `VERSAO` no `sw.js` juntos.**
 - **App Android (APK)**: o mesmo app empacotado para Android fica em
   `~/workspace/your_files/audiolivros/Audiolivros.apk` (projeto em
-  `~/workspace/audiolivros-android/`). As URLs com `?v=4` funcionam dentro
+  `~/workspace/audiolivros-android/`, versão **1.2 (versionCode 3)** com o
+  layout v6; o botão de download do site aponta para `Audiolivros.apk` na
+  raiz (download direto pelo Chrome) e fica oculto dentro do próprio app. As URLs com `?v=6` funcionam dentro
   do WebView: tanto o `WebViewAssetLoader`
   (`https://appassets.androidplatform.net/assets/…`) quanto `file:///android_asset/…`
   resolvem o arquivo pelo caminho e ignoram a query string. O áudio é
