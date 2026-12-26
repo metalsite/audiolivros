@@ -117,7 +117,16 @@ def main():
         ficha = FICHA_INCM if fonte == FONTE_INCM else f"https://archive.org/details/{ident}"
         livros.append(livro(id_, titulo, autor, narrador, fonte, licenca, ficha, capa, caps, r)); r += 1
         print("IA ok:", titulo, len(caps), "capítulos")
-    dados = {"meta": {"fonte": "Audiolivros em português de fontes livres fora do LibriVox (Imprensa Nacional/INCM e Internet Archive CC), auditados em 26/12/2026 — ver AUDITORIA-PORTUGUES.md",
+    # Rodada 300 (26/12/2026): preserva os 174 títulos auditados das demais
+    # fontes livres (UTFPR, Livros para Ouvir CC, podcasts de clássicos PD,
+    # instituições) já integrados ao arquivo atual (r >= 100015). Eles foram
+    # verificados (HEAD 200 audio/*) na coleta da rodada; ver AUDITORIA.
+    destino_atual = RAIZ / "data" / "portugues-extra.json"
+    if destino_atual.exists():
+        atuais = json.loads(destino_atual.read_text(encoding="utf-8")).get("livros", [])
+        ids = {l["i"] for l in livros}
+        livros += [l for l in atuais if l.get("r", 0) >= 100015 and l["i"] not in ids]
+    dados = {"meta": {"fonte": "Audiolivros em português de fontes livres fora do LibriVox (Imprensa Nacional/INCM, Internet Archive CC, UTFPR, Livros para Ouvir CC, podcasts de clássicos em domínio público e instituições — ver AUDITORIA-PORTUGUES.md)",
                       "atualizado_em": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                       "total": len(livros),
                       "campos": "i,t,a,l,d,s,n,c como no catálogo; r=ordem de incorporação; x=fonte/licença/narrador/capítulos embutidos"},

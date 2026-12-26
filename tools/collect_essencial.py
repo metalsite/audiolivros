@@ -35,6 +35,13 @@ def main():
         catalogo.extend(carregar(nome))
 
     pt_ids = {livro["i"] for livro in catalogo if livro["l"] == "Portuguese"}
+    # Horror PT de fontes livres (ids ext-…) mora em portugues-extra.json,
+    # carregado à parte pelo front na etapa 1 — não entra no essencial.
+    try:
+        extra_ids = {l["i"] for l in carregar("portugues-extra.json").get("livros", [])}
+    except FileNotFoundError:
+        extra_ids = set()
+    horror_ids = horror_ids - extra_ids
     alvo = pt_ids | horror_ids
 
     essencial, vistos = [], set()

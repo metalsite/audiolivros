@@ -107,3 +107,48 @@ python3 tools/collect_portugues_extra.py   # regera data/portugues-extra.json (v
 python3 tools/collect_autores.py           # regera data/autores.json incluindo os externos
 ```
 Depois subir a versão em `sw.js`/`index.html` e republicar.
+
+## Rodada 300 — 26/12/2026 (126 → 300 em português)
+
+Pedido: aumentar o acervo em português para 300 títulos, só fontes
+legítimas. Seis frentes em paralelo examinaram **3.471 itens** (IFC 45
+grupos, Archive.org CC 1.578, Archive.org por autores 243, instituições BR
+86, fontes PT/Wikimedia 754, podcasts/RSS 765) e aceitaram 375 candidatos
+verificados (HEAD 200 `audio/*` em todos os capítulos). Curadoria integrou
+**174** (reserva de 201 já verificados para rodadas futuras):
+
+| Fonte | Novos | Direito |
+|---|---:|---|
+| Leitura de Ouvido (podcast, Daiana Pasquim) | 77 | obra em domínio público; sem CC da gravação — streaming com crédito; episódio inclui crítica literária ao final (registrado na ficha) |
+| UTFPR Curitiba — Acervo Sonoro | 45 | download público declarado pela universidade, com atribuição; sem CC |
+| Livros para Ouvir (PT-PT, PNL) | 9 | CC BY-NC-ND 4.0 declarada no feed |
+| Audioteca Brasil PUC-Rio/LabMid | 8 | domínio público; streaming com crédito |
+| Audiolivros-Clássicos (podcast) | 7 | domínio público; streaming com crédito |
+| Contos Clássicos de Terror (podcast) | 6 | domínio público; streaming com crédito |
+| Internet Archive CC (escolas/CDMAM/Jim Duran/autores) | 13 | CC BY/BY-NC/BY-ND/BY-NC-ND declarados |
+| Compartilhando Leitura / Biblioteca Labiríntica | 6 | domínio público; streaming com crédito |
+| IFSul / UNICAMP / Clássicos da Humanidade | 3 | CC BY-NC / CC BY-SA / domínio público |
+
+**Resultado: português 126 → 300** (LibriVox 112 + extras 188), total geral
+22.613 → **22.787**, horror 863 → **922** (horror em português: 2 → 61),
+autores-pessoa 7.150 → **7.178** (108 com livro em português). Machado de
+Assis: 39 em português. Lovecraft: 28 (16 em inglês + 12 em português).
+LibriVox reconfirmado: segue 112 em português, nenhum novo.
+
+### Recusados/pendentes desta rodada (motivos)
+- **IFC Fraiburgo: 0 aceitos, 45 grupos pendentes.** Catálogo completo
+  extraído via Wayback (735 faixas, CC BY-SA provado), mas o DNS de
+  `fraiburgo.ifc.edu.br` está quebrado (SERVFAIL) e os downloads do Google
+  Drive retornam 404 — nenhum stream verificável hoje. URLs prontas para
+  re-verificação quando o DNS voltar.
+- **TTS sem licença/declarado:** Audiobook Grátis (276 obras, voz Polly/F5
+  não declarada), Estante Aberta, Realidade Cristã, CantoBooks, LoreAudio.
+- **Tradução não creditada/autor recente:** *1984*, *O Diário de Anne
+  Frank*, *Como Fazer Amigos e Influenciar Pessoas* (reserva, fora).
+- **Sem narrador evidenciado (risco TTS):** *As Moedas do Vento*, *Música
+  Toda* e os condicionais anteriores — seguem fora.
+- **Wikimedia Spoken PT:** ~15–25 integrais identificados, HEAD 429 na
+  coleta — revalidáveis em outra sessão, não integrados.
+- **INCM:** sem títulos novos (mesmos 13; Alorna segue M4A/403).
+- Restrito a deficiência visual/login/empréstimo, Spotify/YouTube sem MP3
+  direto e pirataria: fora, como antes.

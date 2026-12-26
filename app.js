@@ -1,5 +1,5 @@
 "use strict";
-/* Audiolivros v7 — layout app-first refeito do zero (Início com prateleiras,
+/* Audiolivros v8 — layout app-first refeito do zero (Início com prateleiras,
    Buscar, Horror, Autores, Favoritos+Continuar; sidebar no desktop).
    Dados/funções preservados da v5, incl. chaves de localStorage.
    Catálogo completo do LibriVox (índice local em data/*.json).
@@ -140,7 +140,7 @@ function atualizarContagens() {
     const dataColeta = (meta.coletado_em || "").slice(0, 10).split("-").reverse().join("/");
     $("#rodape-meta").textContent =
       `Catálogo LibriVox coletado em ${dataColeta}: ${fmtNum(meta.total)} livros em ${Object.keys(meta.idiomas || {}).length} idiomas` +
-      (extraTotal ? `, mais ${fmtNum(extraTotal)} títulos em português de fontes livres (Imprensa Nacional e Internet Archive — ver a ficha de cada livro).` : ".");
+      (extraTotal ? `, mais ${fmtNum(extraTotal)} títulos em português (fontes livres em português — ver a ficha de cada livro).` : ".");
   }
 }
 function mostrarIndicadorCompleto(texto) {
@@ -177,6 +177,7 @@ async function carregarCatalogo() {
       // Etapa 1: português + horror na tela de imediato, contagens reais.
       mesclarLivros(essencial);
       if (extra) mesclarLivros(listaDeLivros(extra) || []);
+      montarAutoresHorror(); // contagens dos atalhos já com os extras PT
       montarIdiomas();
       aplicarFiltros();
       // Etapa 2: catálogo completo em segundo plano, sem duplicar por id.
@@ -185,6 +186,7 @@ async function carregarCatalogo() {
       // Sem essencial.json: carregamento completo antes de renderizar.
       await carregarCompletoEmSegundoPlano(chunks, true);
       if (extra) mesclarLivros(listaDeLivros(extra) || []);
+      montarAutoresHorror();
       montarIdiomas();
       aplicarFiltros();
     }
@@ -218,6 +220,7 @@ async function carregarCompletoEmSegundoPlano(chunks, aguardarRender = false) {
     mostrarIndicadorCompleto(null);
   }
   atualizarContagens();
+  montarAutoresHorror();
   if (!aguardarRender) {
     montarIdiomas(); // mantém o idioma selecionado
     aplicarFiltros({ manterExibidos: true });
@@ -242,6 +245,16 @@ function montarIdiomas() {
       `<option value="${String(l).replace(/"/g, "&quot;")}">${idiomaPT(l)} (${fmtNum(n)})</option>`).join("");
   if ([...sel.options].some((o) => o.value === selecionado)) sel.value = selecionado;
 }
+function contagemHorrorAutor(nome) {
+  // Contagem real no catálogo carregado (inclui o horror em português dos
+  // extras, que o mapa `autores` do horror.json não cobre). Só vale com a
+  // prateleira de horror inteira carregada; senão, null (usa o mapa).
+  if (!horrorIds.size || ![...horrorIds].every((id) => idsCarregados.has(id)))
+    return null;
+  const exato = ALIAS_AUTOR[nome] || nome;
+  return catalogo.filter((l) => horrorIds.has(l.i) &&
+    (l._autores || []).includes(exato)).length;
+}
 function montarAutoresHorror() {
   const nav = $("#horror-autores");
   const destaque = (horrorMeta && horrorMeta.autores_destaque) || [];
@@ -251,7 +264,8 @@ function montarAutoresHorror() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "chip-autor";
-    btn.textContent = contagens[autor] ? `${autor} (${fmtNum(contagens[autor])})` : autor;
+    const qtd = contagemHorrorAutor(autor) ?? contagens[autor];
+    btn.textContent = qtd ? `${autor} (${fmtNum(qtd)})` : autor;
     btn.addEventListener("click", () => abrirAutor(autor, "horror"));
     nav.appendChild(btn);
   }
@@ -1439,7 +1453,8 @@ function renderizarAutoresDestaque() {
   const contagens = (horrorMeta && horrorMeta.autores) || {};
   const destaque = [
     ["Machado de Assis", null],
-    ...((horrorMeta && horrorMeta.autores_destaque) || []).map((n) => [n, contagens[n]]),
+    ...((horrorMeta && horrorMeta.autores_destaque) || [])
+      .map((n) => [n, contagemHorrorAutor(n) ?? contagens[n]]),
   ];
   for (const [nome, qtd] of destaque) {
     const btn = document.createElement("button");

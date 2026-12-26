@@ -80,6 +80,14 @@ EXPLICITOS = {
     "Nestle 1904": "versao",                # texto grego do NT (Nestlé)
     "Stephanos 1550": "versao",             # Textus Receptus (Stephanus)
     "Centro Escolar de Santiago e APEE Santiago": "instituicao",  # escola (Escrevinhando)
+    # Rodada 300 (26/12/2026): coletivos/instituições das fontes livres PT.
+    "Mil e Uma Noites": "coletivo",
+    "Tradição oral dessana e tukano": "coletivo",
+    "CDMAM (Centro de Documentação e Memória da Amazônia)": "instituicao",
+    "Associação de Pais e Encarregados de Educação de Santiago": "instituicao",
+    "Alunos da turma do 8.º C do AELdF, Cantanhede": "coletivo",
+    "Alunos de Educação Especial do Agrupamento de Escolas Gândara Mar - Tocha": "coletivo",
+    "Biblioteca Escolar JGB Tocha (alunos de Educação Especial do Agrupamento de Escolas Gândara Mar - Tocha)": "instituicao",
 }
 # Instituições: cuidado para não marcar pessoas — "Service" (singular)
 # fica fora por causa de Robert W. Service; "Church"/"Post" são sobrenomes.
